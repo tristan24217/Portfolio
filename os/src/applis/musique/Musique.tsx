@@ -62,18 +62,26 @@ export default function Musique() {
   const suivantRef = useRef<() => void>(() => {})
   const echecs = useRef(0)
   const nbVideos = useRef(0)
-  // Indicateur de chargement affiché seulement si le morceau met du temps à démarrer
-  const [attente, setAttente] = useState(false)
-  const minuteurAttente = useRef(0)
-  const attendreLecture = () => {
-    clearTimeout(minuteurAttente.current)
-    minuteurAttente.current = window.setTimeout(() => setAttente(true), ATTENTE_AVANT_INDICATEUR)
-  }
+  // Attente quand un morceau tarde à démarrer (pub, ou bloqueur de pub) : secondes écoulées depuis la demande.
+  // On ne se fie pas aux états annoncés par YouTube : on regarde seulement si le morceau avance.
+  const [attente, setAttente] = useState<number | null>(null)
+  const suiviAttente = useRef(0)
   const finAttente = () => {
-    clearTimeout(minuteurAttente.current)
-    setAttente(false)
+    clearInterval(suiviAttente.current)
+    setAttente(null)
   }
-  useEffect(() => () => clearTimeout(minuteurAttente.current), [])
+  const attendreLecture = (depart: number) => {
+    clearInterval(suiviAttente.current)
+    setAttente(null)
+    const debut = performance.now()
+    suiviAttente.current = window.setInterval(() => {
+      const position = lecteur.current?.getCurrentTime() ?? 0
+      if (position > depart + 0.25) return finAttente()
+      const ecoule = performance.now() - debut
+      if (ecoule >= ATTENTE_AVANT_INDICATEUR) setAttente(Math.floor(ecoule / 1000))
+    }, 250)
+  }
+  useEffect(() => () => clearInterval(suiviAttente.current), [])
 
   // Liste des vidéos
   useEffect(() => {
@@ -120,7 +128,6 @@ export default function Musique() {
             setEnLecture(joue)
             signalerLecture(joue)
             if (data === YT.PlayerState.PLAYING) echecs.current = 0
-            if (data === YT.PlayerState.PLAYING || data === YT.PlayerState.PAUSED || data === YT.PlayerState.ENDED) finAttente()
             if (data === YT.PlayerState.ENDED) finRef.current()
           },
           onError: () => {
@@ -160,7 +167,7 @@ export default function Musique() {
     if (!v || !lecteur.current) return
     setIndex(i)
     setTemps({ position: 0, duree: v.duree })
-    attendreLecture()
+    attendreLecture(0)
     lecteur.current.loadVideoById(v.id)
   }
 
@@ -182,7 +189,7 @@ export default function Musique() {
     finRef.current = () => {
       if (boucle === 'titre') {
         lecteur.current?.seekTo(0, true)
-        attendreLecture()
+        attendreLecture(0)
         lecteur.current?.playVideo()
         return
       }
@@ -202,9 +209,11 @@ export default function Musique() {
 
   const basculer = () => {
     if (!lecteur.current) return
-    if (enLecture) lecteur.current.pauseVideo()
-    else {
-      attendreLecture()
+    if (enLecture || attente !== null) {
+      finAttente()
+      lecteur.current.pauseVideo()
+    } else {
+      attendreLecture(lecteur.current.getCurrentTime())
       lecteur.current.playVideo()
     }
   }
@@ -262,7 +271,7 @@ export default function Musique() {
               }}
             />
             <div className="musique-temps">
-              <span>{formatTemps(temps.position)}</span>
+              <span>{attente !== null ? `En attente de YouTube… ${attente} s` : formatTemps(temps.position)}</span>
               <span>{formatTemps(duree)}</span>
             </div>
           </div>
@@ -280,7 +289,7 @@ export default function Musique() {
               </button>
               <button className="musique-bouton" onClick={precedent} disabled={!pret} aria-label="Précédent"><SkipBack {...plein} /></button>
               <button className="musique-bouton musique-bouton-principal" onClick={basculer} disabled={!pret} aria-label={enLecture ? 'Pause' : 'Lecture'}>
-                {attente ? <LoaderCircle {...trait} className="musique-attente" /> : enLecture ? <Pause {...plein} /> : <Play {...plein} />}
+                {attente !== null ? <LoaderCircle {...trait} className="musique-attente" /> : enLecture ? <Pause {...plein} /> : <Play {...plein} />}
               </button>
               <button className="musique-bouton" onClick={suivant} disabled={!pret || aSuivre === null} aria-label="Suivant"><SkipForward {...plein} /></button>
               <button
