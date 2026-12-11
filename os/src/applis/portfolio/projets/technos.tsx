@@ -1,6 +1,7 @@
 import {
   siApachemaven,
   siC,
+  siCplusplus,
   siDart,
   siDocker,
   siDoxygen,
@@ -44,6 +45,7 @@ const TECHNOS = {
   opengl: { nom: 'OpenGL', icone: siOpengl },
   maven: { nom: 'Maven', icone: siApachemaven },
   latex: { nom: 'LaTeX', icone: siLatex },
+  cpp: { nom: 'C++', icone: siCplusplus },
 } satisfies Record<string, Techno>
 
 export type TechnoId = keyof typeof TECHNOS
