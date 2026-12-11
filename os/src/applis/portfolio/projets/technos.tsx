@@ -1,17 +1,47 @@
-import { siDart, siFlutter, siLua, siNumpy, siOpengl, siPython, siSupabase, type SimpleIcon } from 'simple-icons'
+import {
+  siApachemaven,
+  siC,
+  siDart,
+  siDocker,
+  siDoxygen,
+  siFastify,
+  siFlutter,
+  siLinux,
+  siLua,
+  siNumpy,
+  siOpengl,
+  siOpenjdk,
+  siPostgresql,
+  siPython,
+  siReact,
+  siSupabase,
+  siTypescript,
+  type SimpleIcon,
+} from 'simple-icons'
 
 // Technologies citées dans les pages de projets avec leur logo.
 type Techno = { nom: string } & ({ icone: SimpleIcon } | { image: string })
 
 const TECHNOS = {
   lua: { nom: 'Lua', icone: siLua },
-  glsl: { nom: 'GLSL', icone: siOpengl }, // le langage des shaders d'OpenGL
+  glsl: { nom: 'GLSL', icone: siOpengl },
   love: { nom: 'LÖVE', image: 'logos/technos/love.svg' },
   dart: { nom: 'Dart', icone: siDart },
   flutter: { nom: 'Flutter', icone: siFlutter },
   supabase: { nom: 'Supabase', icone: siSupabase },
   python: { nom: 'Python', icone: siPython },
   numpy: { nom: 'NumPy', icone: siNumpy },
+  typescript: { nom: 'TypeScript', icone: siTypescript },
+  react: { nom: 'React', icone: siReact },
+  fastify: { nom: 'Fastify', icone: siFastify },
+  postgresql: { nom: 'PostgreSQL', icone: siPostgresql },
+  docker: { nom: 'Docker', icone: siDocker },
+  c: { nom: 'C', icone: siC },
+  linux: { nom: 'Linux', icone: siLinux },
+  doxygen: { nom: 'Doxygen', icone: siDoxygen },
+  java: { nom: 'Java', icone: siOpenjdk },
+  opengl: { nom: 'OpenGL', icone: siOpengl },
+  maven: { nom: 'Maven', icone: siApachemaven },
 } satisfies Record<string, Techno>
 
 export type TechnoId = keyof typeof TECHNOS

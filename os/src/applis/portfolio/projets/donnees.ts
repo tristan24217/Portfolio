@@ -1,6 +1,9 @@
 import type { ComponentType } from 'react'
 import { Box, Code, Gamepad2, type LucideIcon } from 'lucide-react'
 import DoomLike from './DoomLike'
+import FtMinecraft from './FtMinecraft'
+import FtTranscendence from './FtTranscendence'
+import Minishell from './Minishell'
 import PeaceBreak from './PeaceBreak'
 import SimsEngine from './SimsEngine'
 import type { TechnoId } from './technos'
@@ -56,8 +59,30 @@ export const PROJETS: Projet[] = [
     Page: DoomLike,
   },
   { id: 'platformer', volet: 'jeux', titre: 'Platformer', langage: 'C#', cadre: 'Perso' },
-  { id: 'ft_minecraft', volet: 'jeux', titre: 'ft_minecraft', langage: 'Java', cadre: '42' },
-  { id: 'ft_transcendence', volet: 'programmation', titre: 'ft_transcendence', langage: 'JavaScript', cadre: '42' },
+  {
+    id: 'ft_minecraft',
+    volet: 'jeux',
+    titre: 'ft_minecraft',
+    langage: 'Java',
+    cadre: 'Perso',
+    annee: '2026',
+    accroche: 'Un monde de cubes infini, en Java, sans moteur de jeu.',
+    technos: ['java', 'opengl', 'maven'],
+    vignette: { images: ['projets/ft-minecraft/couchant.webp'] },
+    Page: FtMinecraft,
+  },
+  {
+    id: 'ft_transcendence',
+    volet: 'programmation',
+    titre: 'ft_transcendence',
+    langage: 'TypeScript',
+    cadre: '42',
+    annee: '2026',
+    accroche: 'Un Pong en ligne, de la page web à la base de données.',
+    technos: ['typescript', 'react', 'fastify', 'postgresql', 'docker'],
+    vignette: { images: ['projets/ft-transcendence/accueil.webp'] },
+    Page: FtTranscendence,
+  },
   {
     id: 'simsengine',
     volet: 'programmation',
@@ -70,5 +95,16 @@ export const PROJETS: Projet[] = [
     vignette: { images: ['projets/simsengine/marche.webp'] },
     Page: SimsEngine,
   },
-  { id: 'minishell', volet: 'programmation', titre: 'minishell', langage: 'C', cadre: '42' },
+  {
+    id: 'minishell',
+    volet: 'programmation',
+    titre: 'minishell',
+    langage: 'C',
+    cadre: '42',
+    annee: '2025',
+    accroche: 'Un petit bash, recodé en C.',
+    technos: ['c', 'linux', 'doxygen'],
+    vignette: { images: ['projets/minishell/terminal.webp'] },
+    Page: Minishell,
+  },
 ]

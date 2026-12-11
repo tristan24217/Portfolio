@@ -12,8 +12,8 @@ const PARCOURS = [
 ]
 
 const COMPETENCES = [
-  { titre: 'Langages', liste: ['C / C++', 'Python', 'JavaScript', 'Dart'] },
-  { titre: 'Frameworks et bibliothèques', liste: ['React', 'Flask', 'OpenGL', 'Flutter'] },
+  { titre: 'Langages', liste: ['C / C++', 'Python', 'JavaScript', 'Dart', 'Java'] },
+  { titre: 'Frameworks et bibliothèques', liste: ['React', 'Flask', 'OpenGL', 'Flutter', 'Maven'] },
   { titre: 'Langues', liste: ['Français : langue maternelle', 'Anglais : B2'] },
 ]
 
