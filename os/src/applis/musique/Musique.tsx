@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { modifier, useReglages } from '../../reglages/reglages'
-import { Pause, Play, Repeat, Repeat1, Shuffle, SkipBack, SkipForward, Volume, Volume1, Volume2, VolumeX } from 'lucide-react'
+import { LoaderCircle, Pause, Play, Repeat, Repeat1, Shuffle, SkipBack, SkipForward, Volume, Volume1, Volume2, VolumeX } from 'lucide-react'
 import Curseur from './Curseur'
 import { enregistrerBasculer, signalerLecture } from './etat'
 import Paroles from './Paroles'
@@ -62,6 +62,18 @@ export default function Musique() {
   const suivantRef = useRef<() => void>(() => {})
   const echecs = useRef(0)
   const nbVideos = useRef(0)
+  // Indicateur de chargement affiché seulement si le morceau met du temps à démarrer
+  const [attente, setAttente] = useState(false)
+  const minuteurAttente = useRef(0)
+  const attendreLecture = () => {
+    clearTimeout(minuteurAttente.current)
+    minuteurAttente.current = window.setTimeout(() => setAttente(true), ATTENTE_AVANT_INDICATEUR)
+  }
+  const finAttente = () => {
+    clearTimeout(minuteurAttente.current)
+    setAttente(false)
+  }
+  useEffect(() => () => clearTimeout(minuteurAttente.current), [])
 
   // Liste des vidéos
   useEffect(() => {
@@ -108,9 +120,11 @@ export default function Musique() {
             setEnLecture(joue)
             signalerLecture(joue)
             if (data === YT.PlayerState.PLAYING) echecs.current = 0
+            if (data === YT.PlayerState.PLAYING || data === YT.PlayerState.PAUSED || data === YT.PlayerState.ENDED) finAttente()
             if (data === YT.PlayerState.ENDED) finRef.current()
           },
           onError: () => {
+            finAttente();
             echecs.current += 1
             if (echecs.current < nbVideos.current) suivantRef.current()
             else setErreur('aucune vidéo de cette playlist ne peut être lue ici')
@@ -146,6 +160,7 @@ export default function Musique() {
     if (!v || !lecteur.current) return
     setIndex(i)
     setTemps({ position: 0, duree: v.duree })
+    attendreLecture()
     lecteur.current.loadVideoById(v.id)
   }
 
@@ -167,6 +182,7 @@ export default function Musique() {
     finRef.current = () => {
       if (boucle === 'titre') {
         lecteur.current?.seekTo(0, true)
+        attendreLecture()
         lecteur.current?.playVideo()
         return
       }
@@ -187,7 +203,10 @@ export default function Musique() {
   const basculer = () => {
     if (!lecteur.current) return
     if (enLecture) lecteur.current.pauseVideo()
-    else lecteur.current.playVideo()
+    else {
+      attendreLecture()
+      lecteur.current.playVideo()
+    }
   }
 
   // Espace, depuis n'importe où dans l'OS
@@ -261,7 +280,7 @@ export default function Musique() {
               </button>
               <button className="musique-bouton" onClick={precedent} disabled={!pret} aria-label="Précédent"><SkipBack {...plein} /></button>
               <button className="musique-bouton musique-bouton-principal" onClick={basculer} disabled={!pret} aria-label={enLecture ? 'Pause' : 'Lecture'}>
-                {enLecture ? <Pause {...plein} /> : <Play {...plein} />}
+                {attente ? <LoaderCircle {...trait} className="musique-attente" /> : enLecture ? <Pause {...plein} /> : <Play {...plein} />}
               </button>
               <button className="musique-bouton" onClick={suivant} disabled={!pret || aSuivre === null} aria-label="Suivant"><SkipForward {...plein} /></button>
               <button
@@ -357,6 +376,7 @@ function Egaliseur() {
 }
 
 const trait = { size: 18, 'aria-hidden': true } as const
+const ATTENTE_AVANT_INDICATEUR = 1000
 const plein = { ...trait, fill: 'currentColor' } as const
 
 function IconeVolume({ niveau }: { niveau: number }) {

@@ -470,6 +470,16 @@
   }
 }
 
+.musique-attente {
+  animation: musique-tourne 0.8s linear infinite;
+}
+
+@keyframes musique-tourne {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .musique-reglages {
   display: contents;
 }
@@ -518,6 +528,7 @@
 
   .musique-infos h1 {
     font-size: 17px;
+    line-clamp: 1;
     -webkit-line-clamp: 1;
   }
 
