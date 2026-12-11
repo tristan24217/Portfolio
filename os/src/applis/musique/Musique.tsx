@@ -84,6 +84,7 @@ export default function Musique() {
   useEffect(() => () => clearInterval(suiviAttente.current), [])
   const [pub, setPub] = useState<number | null>(null)
   const dureeAttendue = useRef(0)
+  const pubMuette = useRef(false)
 
   // Liste des vidéos
   useEffect(() => {
@@ -159,8 +160,16 @@ export default function Musique() {
       const duree = l.getDuration()
       const attendue = dureeAttendue.current
       if (attendue > 0 && duree > 0 && Math.abs(duree - attendue) > ECART_PUB) {
+        if (!pubMuette.current) {
+          l.mute()
+          pubMuette.current = true
+        }
         setPub(Math.max(0, Math.ceil(duree - l.getCurrentTime())))
         return
+      }
+      if (pubMuette.current) {
+        l.unMute()
+        pubMuette.current = false
       }
       setPub(null)
       setTemps({ position: l.getCurrentTime(), duree })
@@ -285,7 +294,7 @@ export default function Musique() {
             <div className="musique-temps">
               <span>
                 {pub !== null
-                  ? `Publicité YouTube · encore ${pub} s`
+                  ? `Publicité YouTube, son coupé · encore ${pub} s`
                   : attente !== null
                     ? `En attente de YouTube… ${attente} s`
                     : formatTemps(temps.position)}

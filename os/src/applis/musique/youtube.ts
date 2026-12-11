@@ -92,6 +92,8 @@ export type LecteurYT = {
   getCurrentTime(): number
   getDuration(): number
   setVolume(volume: number): void
+  mute(): void
+  unMute(): void
   destroy(): void
 }
 
