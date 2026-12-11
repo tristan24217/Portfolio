@@ -264,7 +264,8 @@
   }
 
   .portfolio-menu-actif::before {
-    display: none;
+    position: static;
+    margin-right: 6px;
   }
 
   .portfolio-article {
