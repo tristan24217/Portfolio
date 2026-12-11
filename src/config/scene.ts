@@ -5,7 +5,7 @@ export type Vue = {
   cible: Vec3
 }
 
-export const MODELE = '/models/scene.glb'
+export const MODELE = `${import.meta.env.BASE_URL}models/scene.glb`
 
 export const VUE_ENSEMBLE: Vue = {
   position: [2.0, 1.85, -3.05],
@@ -41,7 +41,7 @@ export const TRAJET = {
 
 export const ECRAN = {
   objet: 'Ecran_Dalle',
-  os: import.meta.env.DEV ? 'http://localhost:5174/os/' : '/os/',
+  os: import.meta.env.DEV ? 'http://localhost:5174/os/' : `${import.meta.env.BASE_URL}os/`,
   margeZoom: 1.12,
 }
 

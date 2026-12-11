@@ -1,5 +1,5 @@
 const SON = {
-  chemins: [1, 2, 3, 4, 5, 6].map((n) => `/audio/key_${n}.mp3`),
+  chemins: [1, 2, 3, 4, 5, 6].map((n) => `${import.meta.env.BASE_URL}audio/key_${n}.mp3`),
   volume: 0.5,
   demiTons: 0,
   variationHauteur: 1.5,
