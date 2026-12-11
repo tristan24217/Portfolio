@@ -82,6 +82,8 @@ export default function Musique() {
     }, 250)
   }
   useEffect(() => () => clearInterval(suiviAttente.current), [])
+  const [pub, setPub] = useState<number | null>(null)
+  const dureeAttendue = useRef(0)
 
   // Liste des vidéos
   useEffect(() => {
@@ -153,7 +155,15 @@ export default function Musique() {
     if (!enLecture) return
     const minuteur = setInterval(() => {
       const l = lecteur.current
-      if (l) setTemps({ position: l.getCurrentTime(), duree: l.getDuration() })
+      if (!l) return
+      const duree = l.getDuration()
+      const attendue = dureeAttendue.current
+      if (attendue > 0 && duree > 0 && Math.abs(duree - attendue) > ECART_PUB) {
+        setPub(Math.max(0, Math.ceil(duree - l.getCurrentTime())))
+        return
+      }
+      setPub(null)
+      setTemps({ position: l.getCurrentTime(), duree })
     }, 250)
     return () => clearInterval(minuteur)
   }, [enLecture])
@@ -167,6 +177,7 @@ export default function Musique() {
     if (!v || !lecteur.current) return
     setIndex(i)
     setTemps({ position: 0, duree: v.duree })
+    setPub(null)
     attendreLecture(0)
     lecteur.current.loadVideoById(v.id)
   }
@@ -197,6 +208,7 @@ export default function Musique() {
       if (i !== null) jouer(i)
     }
     nbVideos.current = videos.length
+    dureeAttendue.current = video?.duree ?? 0
   })
 
   // Au-delà de 3 secondes, on revient au début du titre
@@ -271,7 +283,13 @@ export default function Musique() {
               }}
             />
             <div className="musique-temps">
-              <span>{attente !== null ? `En attente de YouTube… ${attente} s` : formatTemps(temps.position)}</span>
+              <span>
+                {pub !== null
+                  ? `Publicité YouTube · encore ${pub} s`
+                  : attente !== null
+                    ? `En attente de YouTube… ${attente} s`
+                    : formatTemps(temps.position)}
+              </span>
               <span>{formatTemps(duree)}</span>
             </div>
           </div>
@@ -386,6 +404,7 @@ function Egaliseur() {
 
 const trait = { size: 18, 'aria-hidden': true } as const
 const ATTENTE_AVANT_INDICATEUR = 1000
+const ECART_PUB = 2
 const plein = { ...trait, fill: 'currentColor' } as const
 
 function IconeVolume({ niveau }: { niveau: number }) {
