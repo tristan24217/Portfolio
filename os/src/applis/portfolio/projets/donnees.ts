@@ -16,7 +16,7 @@ export type Projet = {
   id: string
   volet: VoletId
   titre: string
-  langage: string
+  langage?: string
   cadre: 'Perso' | '42' | 'Université'
   annee?: string
   accroche?: string
@@ -25,12 +25,13 @@ export type Projet = {
   vignette?: { images: string[]; telephone?: boolean }
   // Page de détail du projet
   Page?: ComponentType
+  enCours?: boolean
 }
 
 export const VOLETS: Volet[] = [
   { id: 'jeux', titre: 'Jeux', sousTitre: 'vidéo', Icone: Gamepad2 },
   { id: 'programmation', titre: 'Programmation', sousTitre: 'Logiciel et système', Icone: Code },
-  { id: '3d', titre: '3D', sousTitre: '& animation', Icone: Box },
+  { id: '3d', titre: 'Rendu', sousTitre: '& animation', Icone: Box },
 ]
 
 export const PROJETS: Projet[] = [
@@ -91,7 +92,7 @@ export const PROJETS: Projet[] = [
     cadre: 'Université',
     annee: '2026',
     accroche: 'Des créatures virtuelles qui apprennent à se déplacer toutes seules.',
-    technos: ['python', 'numpy'],
+    technos: ['python', 'numpy', 'latex'],
     vignette: { images: ['projets/simsengine/marche.webp'] },
     Page: SimsEngine,
   },
@@ -107,4 +108,6 @@ export const PROJETS: Projet[] = [
     vignette: { images: ['projets/minishell/terminal.webp'] },
     Page: Minishell,
   },
+  { id: 'plume', volet: 'programmation', titre: 'Plume', cadre: 'Perso', annee: '2027', enCours: true },
+  { id: 'splatlab', volet: '3d', titre: 'SplatLab', cadre: 'Perso', annee: '2027', enCours: true },
 ]

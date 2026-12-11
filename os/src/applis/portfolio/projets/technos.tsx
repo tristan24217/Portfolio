@@ -6,6 +6,7 @@ import {
   siDoxygen,
   siFastify,
   siFlutter,
+  siLatex,
   siLinux,
   siLua,
   siNumpy,
@@ -42,6 +43,7 @@ const TECHNOS = {
   java: { nom: 'Java', icone: siOpenjdk },
   opengl: { nom: 'OpenGL', icone: siOpengl },
   maven: { nom: 'Maven', icone: siApachemaven },
+  latex: { nom: 'LaTeX', icone: siLatex },
 } satisfies Record<string, Techno>
 
 export type TechnoId = keyof typeof TECHNOS

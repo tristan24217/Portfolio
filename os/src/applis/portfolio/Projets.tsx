@@ -115,7 +115,7 @@ function Vignette({ projet }: { projet: Projet }) {
   return (
     <span className={`pj-vignette${v?.telephone ? ' pj-vignette-telephones' : ''}`}>
       {!projet.Page ? (
-        <em>Bientôt</em>
+        projet.enCours ? <em className="pj-en-cours">En cours</em> : <em>Bientôt</em>
       ) : v?.telephone ? (
         <>
           <span className="pj-vignette-flou" style={{ backgroundImage: `url(${base}${v.images[0]})` }} />

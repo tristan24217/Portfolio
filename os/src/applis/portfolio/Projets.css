@@ -167,6 +167,30 @@
     rgba(0, 0, 0, 0.25);
 }
 
+.pj-vignette .pj-en-cours {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent);
+}
+
+.pj-en-cours::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: pj-en-cours 1.6s ease-in-out infinite;
+}
+
+@keyframes pj-en-cours {
+  50% {
+    opacity: 0.3;
+  }
+}
+
 .pj-vignette > img {
   width: 100%;
   height: 100%;

@@ -1,4 +1,4 @@
-import { ExternalLink } from 'lucide-react'
+import { ExternalLink, FileText } from 'lucide-react'
 import { EnTete, Fiche } from './elements'
 
 const BASE = `${import.meta.env.BASE_URL}projets/simsengine/`
@@ -142,14 +142,21 @@ export default function SimsEngine() {
       <EnTete
         titre="SimsEngine"
         accroche="Des créatures virtuelles qui apprennent à se déplacer toutes seules."
-        technos={['python', 'numpy']}
+        technos={['python', 'numpy', 'latex']}
         infos={[
           ['Cadre', 'Université'],
           ['Année', '2026'],
           ['Physique', 'pymunk'],
           ['Affichage', 'pygame'],
         ]}
-        liens={[{ nom: 'Code source', lien: 'https://github.com/tristan24217/SimsEngine', Icone: ExternalLink }]}
+        liens={[
+          { nom: 'Code source', lien: 'https://github.com/tristan24217/SimsEngine', Icone: ExternalLink },
+          {
+            nom: 'Rapport',
+            lien: 'https://github.com/tristan24217/SimsEngine/blob/main/rapport/rapport.pdf',
+            Icone: FileText,
+          },
+        ]}
       />
 
       <figure className="se-video">
