@@ -1145,3 +1145,93 @@
     font-size: 40px;
   }
 }
+
+.ga-mur {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 44px 32px;
+  margin: 30px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ga-oeuvre {
+  margin: 0;
+}
+
+.ga-cadre {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 4 / 3;
+  padding: 10px;
+  border: 1px solid var(--bordure);
+  border-radius: 3px;
+  background: #0b0b12;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.35);
+}
+
+.ga-cadre img,
+.ga-cadre video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ga-vide {
+  background:
+    radial-gradient(circle, rgba(255, 255, 255, 0.07) 1px, transparent 1.5px) 0 0 / 14px 14px,
+    #0b0b12;
+}
+
+.ga-vide em {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--survol);
+  color: var(--texte-doux);
+  font-size: 11px;
+  font-style: normal;
+}
+
+.ga-vide .pj-en-cours {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent);
+}
+
+.ga-cartel {
+  display: flex;
+  flex-direction: column;
+  max-width: 300px;
+  margin-top: 18px;
+  padding: 11px 14px 13px;
+  border-radius: 2px;
+  background: #ece8df;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+  color: #22212a;
+  font: 400 13px/1.45 var(--police-titre);
+}
+
+.ga-cartel-titre {
+  font-size: 15px;
+}
+
+.ga-cartel-titre strong {
+  font-weight: 800;
+}
+
+.ga-cartel-cadre {
+  margin: 2px 0 7px;
+  color: #6e6a76;
+  font: 600 10px var(--police);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.ga-cartel-texte {
+  color: #3a3843;
+}

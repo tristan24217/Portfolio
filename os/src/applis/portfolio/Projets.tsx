@@ -1,6 +1,7 @@
 import { ArrowRight } from 'lucide-react'
 import type { PropsRubrique } from './navigation'
 import { PROJETS, VOLETS, type Projet } from './projets/donnees'
+import Galerie from './projets/Galerie'
 import { Technos } from './projets/technos'
 import './Projets.css'
 
@@ -50,6 +51,8 @@ export default function Projets({ page, naviguer }: PropsRubrique) {
 
         {projets.length === 0 ? (
           <p className="portfolio-doux">Contenu à venir.</p>
+        ) : volet.galerie ? (
+          <Galerie projets={projets} />
         ) : (
           <ul className="pj-liste">
             {projets.map((p) => (
