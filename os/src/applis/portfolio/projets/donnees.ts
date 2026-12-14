@@ -28,7 +28,8 @@ export type Projet = {
   accroche?: string
   technos?: TechnoId[]
   // Images de la carte
-  vignette?: { images: string[]; telephone?: boolean; video?: string }
+  vignette?: { images: string[]; telephone?: boolean }
+  documents?: { fichier: string; legende?: string }[]
   // Page de détail du projet
   Page?: ComponentType
   enCours?: boolean
@@ -127,7 +128,7 @@ export const PROJETS: Projet[] = [
     technos: ['c', 'linux'],
     enCours: true,
   },
-    // Rendu & animation : présentés en galerie, dans cet ordre
+  // Rendu & animation
   {
     id: 'shaderpixel',
     volet: '3d',
@@ -135,7 +136,7 @@ export const PROJETS: Projet[] = [
     cadre: '42',
     annee: '2026',
     accroche: "Une salle d'exposition dont chaque œuvre est un shader : fractales, nuages, verre, métaballes.",
-    vignette: { images: ['projets/rendu/shaderpixel.webp'] },
+    documents: [{ fichier: '1_salle.webp' }],
   },
   {
     id: 'mod1',
@@ -144,7 +145,7 @@ export const PROJETS: Projet[] = [
     cadre: '42',
     annee: '2026',
     accroche: 'Un terrain en relief, noyé peu à peu sous la pluie ou balayé par une vague.',
-    vignette: { images: ['projets/rendu/mod1.webp'], video: 'projets/rendu/mod1.mp4' },
+    documents: [{ fichier: '1_pluie.mp4' }],
   },
   {
     id: 'humangl',
@@ -153,7 +154,7 @@ export const PROJETS: Projet[] = [
     cadre: '42',
     annee: '2026',
     accroche: 'Un personnage articulé par une pile de matrices, qui marche et qui saute.',
-    vignette: { images: ['projets/rendu/humangl.webp'], video: 'projets/rendu/humangl.mp4' },
+    documents: [{ fichier: '1_marche.mp4' }],
   },
   {
     id: 'scop',
@@ -162,7 +163,7 @@ export const PROJETS: Projet[] = [
     cadre: '42',
     annee: '2026',
     accroche: 'Un visualiseur de modèles 3D, des facettes grises à la texture.',
-    vignette: { images: ['projets/rendu/scop.webp'], video: 'projets/rendu/scop.mp4' },
+    documents: [{ fichier: '1_rotation.mp4' }],
   },
   {
     id: 'ft_vox',
@@ -171,7 +172,7 @@ export const PROJETS: Projet[] = [
     cadre: '42',
     annee: '2026',
     accroche: 'Un monde de blocs infini, généré par bruit de Perlin à mesure que le joueur avance.',
-    vignette: { images: ['projets/rendu/ft-vox.webp'] },
+    documents: [{ fichier: '1_terrain.webp' }],
   },
   {
     id: 'particle-system',
@@ -191,7 +192,12 @@ export const PROJETS: Projet[] = [
     annee: '2026',
     accroche: 'Un visualiseur de scènes en Gaussian splatting, écrit de zéro en C++ et OpenGL.',
     technos: ['cpp', 'opengl'],
-    enCours: true,
+    documents: [
+      { fichier: '1_bonsai.mp4', legende: 'Bonsaï' },
+      { fichier: '2_vues.png', legende: 'Vues' },
+      { fichier: '3_performances.png', legende: 'Performances' },
+      { fichier: '4_scenes.mp4', legende: 'Scènes' },
+    ],
   },
   {
     id: 'softbody',
