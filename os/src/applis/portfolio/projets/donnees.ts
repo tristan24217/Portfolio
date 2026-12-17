@@ -181,7 +181,12 @@ export const PROJETS: Projet[] = [
     cadre: '42',
     annee: '2026',
     accroche: 'Un million de particules calculées par OpenCL, attirées par le curseur.',
-    attente: 'Capture à venir',
+    documents: [
+      { fichier: '1_attraction.mp4', legende: 'Palette Or' },
+      { fichier: '2_sphere.png', legende: 'Palette Néon' },
+      { fichier: '3_tourbillon.mp4', legende: 'Palette Aurore' },
+      { fichier: '4_palettes.mp4', legende: 'Les cinq palettes' },
+    ],
   },
   {
     id: 'splatlab',
