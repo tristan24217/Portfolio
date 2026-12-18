@@ -1,5 +1,6 @@
 import { useCallback, useReducer } from 'react'
 import type { VueId } from '../config/scene'
+import { cheminInitial } from '../adresse'
 
 type Etape = { vue: VueId; verrou: boolean }
 
@@ -31,9 +32,8 @@ function reducteur(etat: Etat, action: Action): Etat {
   }
 }
 
-// Un lien vers une page du portfolio arrive directement sur l'écran.
 const etatInitial = (): Etat =>
-  location.hash.startsWith('#/')
+  cheminInitial
     ? { vue: 'zoom', verrou: false, historique: [{ vue: 'ensemble', verrou: false }] }
     : { vue: 'ensemble', verrou: false, historique: [] }
 

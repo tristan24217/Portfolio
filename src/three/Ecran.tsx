@@ -6,6 +6,7 @@ import { useModele } from './modele'
 import { useVueAtteinte } from './vueAtteinte'
 import { signalerOsPret } from './osPret'
 import { activerSons } from '../audio/clavier'
+import { afficherChemin, cheminInitial } from '../adresse'
 
 type Props = {
   actif: boolean
@@ -68,7 +69,7 @@ export default function Ecran({ actif }: Props) {
     r.style.cssText = 'position:absolute;inset:0;transform-style:preserve-3d;pointer-events:none'
     const f = document.createElement('iframe')
     // L'adresse d'une page du portfolio est transmise à l'OS
-    f.src = ECRAN.os + (location.hash.startsWith('#/') ? location.hash : '')
+    f.src = ECRAN.os + (cheminInitial ? `#${cheminInitial}` : '')
     f.title = 'OS'
     // Transmission des permissions pour le lecteur YouTube
     f.allow = 'autoplay; encrypted-media; picture-in-picture; clipboard-write'
@@ -176,10 +177,9 @@ export default function Ecran({ actif }: Props) {
   useEffect(() => {
     const surMessage = (e: MessageEvent) => {
       if (e.source !== iframe.current?.contentWindow) return
+      if (e.data?.type === 'sons') activerSons(!!e.data.actifs)
       // La barre d'adresse suit la page affichée dans le portfolio
-      if (e.data?.type === 'chemin' && typeof e.data.chemin === 'string') {
-        history.replaceState(null, '', e.data.chemin ? `#${e.data.chemin}` : location.pathname + location.search)
-      }
+      if (e.data?.type === 'chemin' && typeof e.data.chemin === 'string') afficherChemin(e.data.chemin)
       if (e.data?.type !== 'touche') return
       window.dispatchEvent(new KeyboardEvent('keydown', { key: e.data.key }))
     }
