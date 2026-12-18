@@ -90,23 +90,23 @@ function Cadre({ projet, video, onOuvrir }: { projet: Projet; video: RefObject<H
   )
 }
 
+const BANDE = 46
+
 function Document({
   proportions,
-  reserve = 0,
   etiquette,
   barre,
   children,
 }: {
   proportions: number
-  reserve?: number
   etiquette: ReactNode
   barre?: ReactNode
   children: ReactNode
 }) {
   return (
-    <div className="ga-oeuvre-vue" style={{ '--proportions': proportions, '--reserve': `${reserve}px` } as CSSProperties}>
+    <div className="ga-oeuvre-vue" style={{ '--proportions': proportions, '--reserve': `${BANDE}px` } as CSSProperties}>
       {children}
-      {barre}
+      {barre ?? <div className="ga-bande" />}
       {etiquette}
     </div>
   )
@@ -178,7 +178,7 @@ function Lecteur({ src, etiquette }: { src: string; etiquette: ReactNode }) {
   )
 
   return (
-    <Document proportions={proportions} reserve={46} etiquette={etiquette} barre={barre}>
+    <Document proportions={proportions} etiquette={etiquette} barre={barre}>
       <video
         ref={lecteur}
         src={src}
