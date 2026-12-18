@@ -2,7 +2,8 @@ import { useEffect, useRef, useState, type ComponentType } from 'react'
 import APropos from './APropos'
 import Contact from './Contact'
 import Projets from './Projets'
-import { memePage, type Page, type PropsRubrique, type Rubrique } from './navigation'
+import { depuisChemin, memePage, versChemin, type Page, type PropsRubrique, type Rubrique } from './navigation'
+import { cheminInitial, publierChemin } from '../../adresse'
 import './Portfolio.css'
 
 // Textes de la page d'accueil
@@ -24,9 +25,11 @@ const RUBRIQUES = [
 
 export default function Portfolio() {
   // Historique des pages visitées
-  const [historique, setHistorique] = useState<{ pages: Page[]; position: number }>({
-    pages: [{ rubrique: null }],
-    position: 0,
+  const [historique, setHistorique] = useState<{ pages: Page[]; position: number }>(() => {
+  const depart = depuisChemin(cheminInitial())
+    return depart.rubrique
+      ? { pages: [{ rubrique: null }, depart], position: 1 }
+      : { pages: [{ rubrique: null }], position: 0 }
   })
   const page = historique.pages[historique.position]
   const rubrique = page.rubrique
@@ -44,6 +47,9 @@ export default function Portfolio() {
   const deplacer = (pas: number) =>
     setHistorique((h) => ({ ...h, position: Math.min(h.pages.length - 1, Math.max(0, h.position + pas)) }))
 
+  // La barre d'adresse suit la page affichée
+  useEffect(() => publierChemin(versChemin(page)), [page])
+  useEffect(() => () => publierChemin(''), [])
   // Chaque page s'ouvre en haut
   useEffect(() => {
     contenu.current?.scrollTo(0, 0)

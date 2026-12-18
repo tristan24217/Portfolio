@@ -3,27 +3,27 @@ import { createPortal } from 'react-dom'
 import { ChevronLeft, ChevronRight, Pause, Play, X } from 'lucide-react'
 import { useReglages } from '../../../reglages/reglages'
 import Curseur from '../../musique/Curseur'
+import { publierChemin } from '../../../adresse'
+import { versChemin } from '../navigation'
 import type { Projet } from './donnees'
 
-// Dossier des documents d'un projet : os/public/projets/rendu/<id>/
 const dossier = (p: Projet) => `${import.meta.env.BASE_URL}projets/rendu/${p.id}/`
 const estVideo = (fichier: string) => /\.(mp4|webm)$/i.test(fichier)
 
-// Volet présenté comme un mur d'exposition : une œuvre par cadre et son étiquette.
-// Un clic ouvre les documents du projet, qu'on fait défiler comme des photos.
-export default function Galerie({ projets }: { projets: Projet[] }) {
-  // Projet ouvert, et la fenêtre du portfolio où afficher la visionneuse (par-dessus toute la fenêtre,
-  // pas seulement la zone qui défile)
-  const [ouvert, setOuvert] = useState<{ projet: Projet; cadre: Element } | null>(null)
-  const mur = useRef<HTMLUListElement>(null)
-  const ouvrir = (projet: Projet) => {
-    const cadre = mur.current?.closest('.portfolio-cadre')
-    if (cadre) setOuvert({ projet, cadre })
+export default function Galerie({ projets, initial }: { projets: Projet[]; initial?: string }) {
+  const [ouvert, setOuvert] = useState(() => projets.find((p) => p.id === initial && p.documents?.length) ?? null)
+  const [mur, setMur] = useState<HTMLUListElement | null>(null)
+  const cadre = mur?.closest('.portfolio-cadre')
+
+  // L'adresse suit le projet ouvert
+  const ouvrir = (projet: Projet | null) => {
+    setOuvert(projet)
+    publierChemin(versChemin({ rubrique: 'projets', volet: projets[0].volet, projet: projet?.id }))
   }
 
   return (
     <>
-      <ul className="ga-mur" ref={mur}>
+      <ul className="ga-mur" ref={setMur}>
         {projets.map((p) => (
           <li key={p.id}>
             <figure className="ga-oeuvre">
@@ -33,7 +33,7 @@ export default function Galerie({ projets }: { projets: Projet[] }) {
           </li>
         ))}
       </ul>
-      {ouvert && createPortal(<Visionneuse projet={ouvert.projet} onFermer={() => setOuvert(null)} />, ouvert.cadre)}
+      {ouvert && cadre && createPortal(<Visionneuse projet={ouvert} onFermer={() => ouvrir(null)} />, cadre)}
     </>
   )
 }
@@ -58,7 +58,6 @@ function Media({ projet, fichier, vignette }: { projet: Projet; fichier: string;
   const { animationsReduites } = useReglages()
   const src = `${dossier(projet)}${fichier}`
   if (!estVideo(fichier)) return <img src={src} alt="" loading={vignette ? 'lazy' : undefined} />
-  // #t=0.1 : sans lecture automatique, le navigateur affiche quand même la première image
   return <video src={`${src}#t=0.1`} autoPlay={!animationsReduites} muted loop playsInline preload="metadata" />
 }
 
@@ -80,7 +79,6 @@ function Cadre({ projet, onOuvrir }: { projet: Projet; onOuvrir: () => void }) {
   )
 }
 
-// Vidéo de la visionneuse, avec sa barre de lecture : lecture / pause, position qu'on peut faire glisser
 function Lecteur({ src, lecteur }: { src: string; lecteur: RefObject<HTMLVideoElement | null> }) {
   const { animationsReduites } = useReglages()
   const [temps, setTemps] = useState({ position: 0, duree: 0 })
@@ -155,8 +153,7 @@ function Visionneuse({ projet, onFermer }: { projet: Projet; onFermer: () => voi
   const src = `${dossier(projet)}${doc.fichier}`
   const aller = (pas: number) => setIndex((i) => (i + pas + documents.length) % documents.length)
 
-  // ← → pour changer de document, Espace pour la pause, Échap pour fermer. En phase de capture et marquées
-  // comme traitées : sinon Échap repartirait vers la scène 3D et ferait quitter l'écran de l'ordinateur.
+  // flèches latérales pour changer de document, Espace pour la pause, Échap pour fermer.
   useEffect(() => {
     const surTouche = (e: KeyboardEvent) => {
       if (e.altKey || e.ctrlKey || e.metaKey) return

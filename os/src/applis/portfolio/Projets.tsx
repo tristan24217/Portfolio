@@ -52,7 +52,7 @@ export default function Projets({ page, naviguer }: PropsRubrique) {
         {projets.length === 0 ? (
           <p className="portfolio-doux">Contenu à venir.</p>
         ) : volet.galerie ? (
-          <Galerie projets={projets} />
+          <Galerie projets={projets} initial={page.projet} />
         ) : (
           <ul className="pj-liste">
             {projets.map((p) => (

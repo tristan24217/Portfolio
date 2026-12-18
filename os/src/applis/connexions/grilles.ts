@@ -74,7 +74,7 @@ export const GRILLES: Grille[] = [
     { niveau: 0, titre: 'Viennoiseries', mots: ['BRIOCHE', 'CROISSANT', 'CHAUSSON', 'CHOCOLATINE'] },
     { niveau: 1, titre: 'Formes géométriques', mots: ['CERCLE', 'CARRÉ', 'LOSANGE', 'HEXAGONE'] },
     { niveau: 2, titre: 'Percussions', mots: ['TAMBOUR', 'CYMBALE', 'XYLOPHONE', 'TRIANGLE'] },
-    { niveau: 3, titre: "___ d'or", mots: ['BALLON', 'PALME', 'ÂGE', 'CŒUR'] },
+    { niveau: 3, titre: "___ d'or", mots: ['BALLON', 'PALME', 'ÂGE', 'COEUR'] },
   ],
   [
     { niveau: 0, titre: 'Météo', mots: ['PLUIE', 'NEIGE', 'GRÊLE', 'BROUILLARD'] },

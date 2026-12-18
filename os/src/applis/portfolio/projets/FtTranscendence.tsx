@@ -81,7 +81,7 @@ export default function FtTranscendence() {
             <h3>Une IA qui regarde une fois par seconde</h3>
             <p>
               Le sujet l'impose : l'IA ne voit le terrain qu'une fois par seconde, et joue avec les mêmes touches qu'un
-              joueur. À chaque coup d'œil, elle calcule où la balle va arriver, rebonds compris, puis elle s'y dirige
+              joueur. À chaque coup d'oeil, elle calcule où la balle va arriver, rebonds compris, puis elle s'y dirige
               à l'aveugle.
             </p>
             <p>

@@ -31,8 +31,14 @@ function reducteur(etat: Etat, action: Action): Etat {
   }
 }
 
+// Un lien vers une page du portfolio arrive directement sur l'écran.
+const etatInitial = (): Etat =>
+  location.hash.startsWith('#/')
+    ? { vue: 'zoom', verrou: false, historique: [{ vue: 'ensemble', verrou: false }] }
+    : { vue: 'ensemble', verrou: false, historique: [] }
+
 export function useNavigation() {
-  const [etat, dispatch] = useReducer(reducteur, { vue: 'ensemble', verrou: false, historique: [] })
+  const [etat, dispatch] = useReducer(reducteur, undefined, etatInitial)
 
   const aller = useCallback((vue: VueId) => dispatch({ type: 'aller', vue }), [])
   const retour = useCallback(() => dispatch({ type: 'retour' }), [])

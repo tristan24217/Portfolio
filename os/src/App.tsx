@@ -7,6 +7,7 @@ import SelecteurFonds from './fonds/SelecteurFonds'
 import { useFond } from './fonds/useFond'
 import { lireReglages, useReglages } from './reglages/reglages'
 import { EVENEMENT_LANCER } from './applis/lancer'
+import { cheminInitial } from './adresse'
 import { deverrouiller, useVerrouille, verrouiller } from './verrouillage/etat'
 import { useRedemarrage } from './redemarrage/etat'
 import Redemarrage from './redemarrage/Redemarrage'
@@ -40,7 +41,12 @@ function Bureau() {
   const [fond, choisirFond] = useFond()
   const [selecteur, setSelecteur] = useState(false)
   const verrouille = useVerrouille()
-  const { fenetres, active, ouvrir, fermer, activer, echanger } = useFenetres(lireReglages().demarrage)
+  const lien = !!cheminInitial()
+  const demarrage = lireReglages().demarrage
+  const { fenetres, active, ouvrir, fermer, activer, echanger } = useFenetres(
+    lien && !demarrage.includes('portfolio') ? [...demarrage, 'portfolio'] : demarrage,
+    lien ? 'portfolio' : undefined,
+  )
 
   // Une appli déjà ouverte est mise au premier plan
   const lancer = (appli: AppliId) => {

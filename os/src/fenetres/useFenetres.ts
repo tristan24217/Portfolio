@@ -11,11 +11,13 @@ const DUREE_FERMETURE = 180
 
 let prochainId = 1
 
-export function useFenetres(depart: AppliId[]) {
+export function useFenetres(depart: AppliId[], premierPlan?: AppliId) {
   const [fenetres, setFenetres] = useState<Fenetre[]>(() =>
     depart.map((appli) => ({ id: prochainId++, appli, fermeture: false })),
   )
-  const [active, setActive] = useState<number | null>(() => fenetres.at(-1)?.id ?? null)
+  const [active, setActive] = useState<number | null>(
+    () => fenetres.find((f) => f.appli === premierPlan)?.id ?? fenetres.at(-1)?.id ?? null,
+  )
 
   const ouvrir = useCallback((appli: AppliId) => {
     const id = prochainId++
