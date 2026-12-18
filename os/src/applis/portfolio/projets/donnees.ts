@@ -145,7 +145,12 @@ export const PROJETS: Projet[] = [
     cadre: '42',
     annee: '2026',
     accroche: 'Un terrain en relief, noyé peu à peu sous la pluie ou balayé par une vague.',
-    documents: [{ fichier: '1_pluie.mp4' }],
+    documents: [
+      { fichier: '1_pluie.mp4', legende: 'Pluie' },
+      { fichier: '2_vue_2d.png', legende: 'Carte vue de dessus' },
+      { fichier: '3_inondation_3d.png', legende: 'Inondation' },
+      { fichier: '4_vagues.mp4', legende: 'Vagues' },
+    ],
   },
   {
     id: 'humangl',
