@@ -1,12 +1,13 @@
-import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
-import { ChevronLeft, ChevronRight, Pause, Play, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Pause, Play, Plus, X } from 'lucide-react'
 import { useReglages } from '../../../reglages/reglages'
 import Curseur from '../../musique/Curseur'
 import { publierChemin } from '../../../adresse'
 import { versChemin } from '../navigation'
 import type { Projet } from './donnees'
 
+// Dossier des documents d'un projet
 const dossier = (p: Projet) => `${import.meta.env.BASE_URL}projets/rendu/${p.id}/`
 const estVideo = (fichier: string) => /\.(mp4|webm)$/i.test(fichier)
 
@@ -15,7 +16,6 @@ export default function Galerie({ projets, initial }: { projets: Projet[]; initi
   const [mur, setMur] = useState<HTMLUListElement | null>(null)
   const cadre = mur?.closest('.portfolio-cadre')
 
-  // L'adresse suit le projet ouvert
   const ouvrir = (projet: Projet | null) => {
     setOuvert(projet)
     publierChemin(versChemin({ rubrique: 'projets', volet: projets[0].volet, projet: projet?.id }))
@@ -26,15 +26,25 @@ export default function Galerie({ projets, initial }: { projets: Projet[]; initi
       <ul className="ga-mur" ref={setMur}>
         {projets.map((p) => (
           <li key={p.id}>
-            <figure className="ga-oeuvre">
-              <Cadre projet={p} onOuvrir={() => ouvrir(p)} />
-              <Etiquette projet={p} />
-            </figure>
+            <Oeuvre projet={p} onOuvrir={() => ouvrir(p)} />
           </li>
         ))}
       </ul>
       {ouvert && cadre && createPortal(<Visionneuse projet={ouvert} onFermer={() => ouvrir(null)} />, cadre)}
     </>
+  )
+}
+
+function Oeuvre({ projet, onOuvrir }: { projet: Projet; onOuvrir: () => void }) {
+  const video = useRef<HTMLVideoElement>(null)
+  const lire = () => void video.current?.play().catch(() => {})
+  const arreter = () => video.current?.pause()
+
+  return (
+    <figure className="ga-oeuvre" onPointerEnter={lire} onPointerLeave={arreter} onFocus={lire} onBlur={arreter}>
+      <Cadre projet={projet} video={video} onOuvrir={onOuvrir} />
+      <Etiquette projet={projet} />
+    </figure>
   )
 }
 
@@ -54,14 +64,7 @@ function Etiquette({ projet, legende }: { projet: Projet; legende?: string }) {
   )
 }
 
-function Media({ projet, fichier, vignette }: { projet: Projet; fichier: string; vignette?: boolean }) {
-  const { animationsReduites } = useReglages()
-  const src = `${dossier(projet)}${fichier}`
-  if (!estVideo(fichier)) return <img src={src} alt="" loading={vignette ? 'lazy' : undefined} />
-  return <video src={`${src}#t=0.1`} autoPlay={!animationsReduites} muted loop playsInline preload="metadata" />
-}
-
-function Cadre({ projet, onOuvrir }: { projet: Projet; onOuvrir: () => void }) {
+function Cadre({ projet, video, onOuvrir }: { projet: Projet; video: RefObject<HTMLVideoElement | null>; onOuvrir: () => void }) {
   const premier = projet.documents?.[0]
   if (!premier) {
     return (
@@ -70,22 +73,69 @@ function Cadre({ projet, onOuvrir }: { projet: Projet; onOuvrir: () => void }) {
       </div>
     )
   }
-  const nb = projet.documents!.length
+  const src = `${dossier(projet)}${premier.fichier}`
   return (
     <button className="ga-cadre" onClick={onOuvrir} aria-label={`Voir les documents de ${projet.titre}`}>
-      <Media projet={projet} fichier={premier.fichier} vignette />
-      {nb > 1 && <span className="ga-cadre-nombre">{nb} documents</span>}
+      {estVideo(premier.fichier) ? (
+        <video ref={video} src={`${src}#t=0.1`} muted loop playsInline preload="metadata" />
+      ) : (
+        <img src={src} alt="" loading="lazy" />
+      )}
+      {projet.documents!.length > 1 && (
+        <span className="ga-cadre-plus" aria-hidden>
+          <Plus size={14} strokeWidth={2.5} />
+        </span>
+      )}
     </button>
   )
 }
 
-function Lecteur({ src, lecteur }: { src: string; lecteur: RefObject<HTMLVideoElement | null> }) {
+function Document({
+  proportions,
+  reserve = 0,
+  etiquette,
+  barre,
+  children,
+}: {
+  proportions: number
+  reserve?: number
+  etiquette: ReactNode
+  barre?: ReactNode
+  children: ReactNode
+}) {
+  return (
+    <div className="ga-oeuvre-vue" style={{ '--proportions': proportions, '--reserve': `${reserve}px` } as CSSProperties}>
+      {children}
+      {barre}
+      {etiquette}
+    </div>
+  )
+}
+
+function Photo({ src, alt, etiquette }: { src: string; alt: string; etiquette: ReactNode }) {
+  const [proportions, setProportions] = useState(16 / 9)
+  return (
+    <Document proportions={proportions} etiquette={etiquette}>
+      <img
+        src={src}
+        alt={alt}
+        onLoad={(e) => {
+          const i = e.currentTarget
+          if (i.naturalWidth && i.naturalHeight) setProportions(i.naturalWidth / i.naturalHeight)
+        }}
+      />
+    </Document>
+  )
+}
+
+function Lecteur({ src, etiquette }: { src: string; etiquette: ReactNode }) {
   const { animationsReduites } = useReglages()
+  const lecteur = useRef<HTMLVideoElement>(null)
   const [temps, setTemps] = useState({ position: 0, duree: 0 })
   const [enPause, setEnPause] = useState(animationsReduites)
   const [proportions, setProportions] = useState(16 / 9)
 
-  // La position suit la vidéo à chaque image, pour une barre fluide
+  // La position suit la vidéo à chaque image
   useEffect(() => {
     let image = 0
     const suivre = () => {
@@ -95,7 +145,7 @@ function Lecteur({ src, lecteur }: { src: string; lecteur: RefObject<HTMLVideoEl
     }
     image = requestAnimationFrame(suivre)
     return () => cancelAnimationFrame(image)
-  }, [lecteur])
+  }, [])
 
   const basculer = () => {
     const v = lecteur.current
@@ -104,8 +154,31 @@ function Lecteur({ src, lecteur }: { src: string; lecteur: RefObject<HTMLVideoEl
     else v.pause()
   }
 
+  const chercher = (t: number) => {
+    const v = lecteur.current
+    if (v) v.currentTime = t
+  }
+
+  const barre = (
+    <div className="ga-controles">
+      <button onClick={basculer} aria-label={enPause ? 'Lecture' : 'Pause'}>
+        {enPause ? <Play size={16} aria-hidden /> : <Pause size={16} aria-hidden />}
+      </button>
+      <span>{formatTemps(temps.position)}</span>
+      <Curseur
+        valeur={temps.position}
+        max={temps.duree}
+        pas={2}
+        label="Position dans la vidéo"
+        texte={`${formatTemps(temps.position)} sur ${formatTemps(temps.duree)}`}
+        onChange={chercher}
+      />
+      <span>{formatTemps(temps.duree)}</span>
+    </div>
+  )
+
   return (
-    <div className="ga-lecteur" style={{ '--proportions': proportions } as CSSProperties}>
+    <Document proportions={proportions} reserve={46} etiquette={etiquette} barre={barre}>
       <video
         ref={lecteur}
         src={src}
@@ -121,24 +194,7 @@ function Lecteur({ src, lecteur }: { src: string; lecteur: RefObject<HTMLVideoEl
           if (v.videoWidth && v.videoHeight) setProportions(v.videoWidth / v.videoHeight)
         }}
       />
-      <div className="ga-controles">
-        <button onClick={basculer} aria-label={enPause ? 'Lecture' : 'Pause'}>
-          {enPause ? <Play size={16} aria-hidden /> : <Pause size={16} aria-hidden />}
-        </button>
-        <span>{formatTemps(temps.position)}</span>
-        <Curseur
-          valeur={temps.position}
-          max={temps.duree}
-          pas={2}
-          label="Position dans la vidéo"
-          texte={`${formatTemps(temps.position)} sur ${formatTemps(temps.duree)}`}
-          onChange={(t) => {
-            if (lecteur.current) lecteur.current.currentTime = t
-          }}
-        />
-        <span>{formatTemps(temps.duree)}</span>
-      </div>
-    </div>
+    </Document>
   )
 }
 
@@ -148,17 +204,17 @@ function Visionneuse({ projet, onFermer }: { projet: Projet; onFermer: () => voi
   const documents = projet.documents ?? []
   const [index, setIndex] = useState(0)
   const boite = useRef<HTMLDivElement>(null)
-  const lecteur = useRef<HTMLVideoElement>(null)
   const doc = documents[index]
   const src = `${dossier(projet)}${doc.fichier}`
   const aller = (pas: number) => setIndex((i) => (i + pas + documents.length) % documents.length)
+  const etiquette = <Etiquette projet={projet} legende={doc.legende} />
 
-  // flèches latérales pour changer de document, Espace pour la pause, Échap pour fermer.
+  // flèches pour changer de document, Espace pour la pause, Échap pour fermer.
   useEffect(() => {
     const surTouche = (e: KeyboardEvent) => {
       if (e.altKey || e.ctrlKey || e.metaKey) return
       if ((e.target as HTMLElement).closest?.('[role="slider"]') && e.key.startsWith('Arrow')) return
-      const v = lecteur.current
+      const v = boite.current?.querySelector('video')
       if (e.key === 'ArrowLeft') aller(-1)
       else if (e.key === 'ArrowRight') aller(1)
       else if (e.key === ' ' && v) {
@@ -173,7 +229,6 @@ function Visionneuse({ projet, onFermer }: { projet: Projet; onFermer: () => voi
     return () => window.removeEventListener('keydown', surTouche, true)
   })
 
-  // Le focus passe dans la visionneuse à l'ouverture, et revient au cadre cliqué à la fermeture
   useEffect(() => {
     const avant = document.activeElement as HTMLElement | null
     boite.current?.focus()
@@ -184,26 +239,26 @@ function Visionneuse({ projet, onFermer }: { projet: Projet; onFermer: () => voi
     <div className="ga-visionneuse" role="dialog" aria-modal="true" aria-label={projet.titre} tabIndex={-1} ref={boite}>
       <div className="ga-scene" onClick={(e) => e.target === e.currentTarget && onFermer()}>
         <figure className="ga-document" key={doc.fichier}>
-          {estVideo(doc.fichier) ? <Lecteur src={src} lecteur={lecteur} /> : <img src={src} alt={doc.legende ?? ''} />}
+          {estVideo(doc.fichier) ? (
+            <Lecteur src={src} etiquette={etiquette} />
+          ) : (
+            <Photo src={src} alt={doc.legende ?? ''} etiquette={etiquette} />
+          )}
         </figure>
-        {documents.length > 1 && (
-          <>
-            <button className="ga-fleche ga-fleche-gauche" onClick={() => aller(-1)} aria-label="Document précédent">
-              <ChevronLeft size={22} aria-hidden />
-            </button>
-            <button className="ga-fleche ga-fleche-droite" onClick={() => aller(1)} aria-label="Document suivant">
-              <ChevronRight size={22} aria-hidden />
-            </button>
-          </>
-        )}
       </div>
 
-      <aside className="ga-panneau">
-        <button className="ga-fermer" onClick={onFermer} aria-label="Fermer">
-          <X size={18} aria-hidden />
-        </button>
-        <Etiquette projet={projet} legende={doc.legende} />
-        {documents.length > 1 && (
+      <button className="ga-fermer" onClick={onFermer} aria-label="Fermer">
+        <X size={18} aria-hidden />
+      </button>
+
+      {documents.length > 1 && (
+        <>
+          <button className="ga-fleche ga-fleche-gauche" onClick={() => aller(-1)} aria-label="Document précédent">
+            <ChevronLeft size={22} aria-hidden />
+          </button>
+          <button className="ga-fleche ga-fleche-droite" onClick={() => aller(1)} aria-label="Document suivant">
+            <ChevronRight size={22} aria-hidden />
+          </button>
           <div className="ga-position">
             <span>
               {index + 1} / {documents.length}
@@ -219,8 +274,8 @@ function Visionneuse({ projet, onFermer }: { projet: Projet; onFermer: () => voi
               ))}
             </div>
           </div>
-        )}
-      </aside>
+        </>
+      )}
     </div>
   )
 }
