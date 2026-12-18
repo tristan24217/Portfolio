@@ -136,7 +136,12 @@ export const PROJETS: Projet[] = [
     cadre: '42',
     annee: '2026',
     accroche: "Une salle d'exposition dont chaque œuvre est un shader : fractales, nuages, verre, métaballes.",
-    documents: [{ fichier: '1_salle.webp' }],
+      documents: [
+      { fichier: '1_vue_ensemble.png', legende: "Vue d'ensemble" },
+      { fichier: '2_oeuvres_en_mouvement.mp4', legende: 'Œuvres en mouvement' },
+      { fichier: '3_jeu_de_la_vie.mp4', legende: 'Jeu de la vie' },
+      { fichier: '4_tunnel_de_cristaux.png', legende: 'Tunnel de cristaux' },
+    ],
   },
   {
     id: 'mod1',
