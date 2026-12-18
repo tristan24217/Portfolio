@@ -182,7 +182,12 @@ export const PROJETS: Projet[] = [
     cadre: '42',
     annee: '2026',
     accroche: 'Un monde de blocs infini, généré par bruit de Perlin à mesure que le joueur avance.',
-    documents: [{ fichier: '1_terrain.webp' }],
+    documents: [
+      { fichier: '1_panorama.png', legende: 'Panorama' },
+      { fichier: '2_generation.mp4', legende: 'Génération' },
+      { fichier: '3_grotte.png', legende: 'Grotte' },
+      { fichier: '4_frustum.mp4', legende: 'Frustum culling' },
+    ],
   },
   {
     id: 'particle-system',
@@ -213,13 +218,5 @@ export const PROJETS: Projet[] = [
       { fichier: '3_performances.png', legende: 'Performances' },
       { fichier: '4_scenes.mp4', legende: 'Scènes' },
     ],
-  },
-  {
-    id: 'softbody',
-    volet: '3d',
-    titre: 'SoftBody',
-    cadre: 'Université',
-    annee: '2027',
-    accroche: 'Des objets mous, des gels et des tissus simulés en temps réel.',
-  },
+  }
 ]
