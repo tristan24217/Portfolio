@@ -26,6 +26,11 @@ const formatTemps = (secondes: number) => {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 }
 
+const formatDureeTotale = (secondes: number) => {
+  const minutes = Math.round(secondes / 60)
+  return minutes >= 60 ? `${Math.floor(minutes / 60)} h ${String(minutes % 60).padStart(2, '0')} min` : `${minutes} min`
+}
+
 // Ordre aléatoire de la liste
 function melanger(n: number, premier: number) {
   const reste = Array.from({ length: n }, (_, i) => i).filter((i) => i !== premier)
@@ -372,10 +377,9 @@ export default function Musique() {
 
           <div className="musique-bloc musique-liste">
             <header className="musique-bloc-entete">
-              <h2>File d'attente</h2>
               <span className="musique-doux">
-                {playlist.titre} · {videos.length} titres
-                {aSuivre !== null && aSuivre !== index && <> · à suivre : {videos[aSuivre].titre}</>}
+                {videos.length} titres · {formatDureeTotale(videos.reduce((total, v) => total + v.duree, 0))} · Conçue pour
+                Tristan
               </span>
             </header>
             <ol>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useHorloge } from '../hooks/useHorloge'
 import { useSequenceFrappe } from '../hooks/useFrappe'
 import { jouerTouche } from '../audio/clavier'
@@ -23,13 +23,23 @@ type Props = {
 }
 
 export default function Hud({ actif, focus, masque, verrou, onCamera }: Props) {
-  const heure = useHorloge()
+    const heure = useHorloge()
+
+  // Pas de bruit de clavier quand on est sur l'écran de l'ordinateur
+  const masqueRef = useRef(masque)
+  useEffect(() => {
+    masqueRef.current = masque
+  }, [masque])
+  const taper = () => {
+    if (!masqueRef.current) jouerTouche()
+  }
 
   const { lignes, termine } = useSequenceFrappe([PROFIL.nom, PROFIL.titre, heure], {
     actif,
     ...FRAPPE,
-    surLettre: jouerTouche,
+    surLettre: taper,
   })
+
   const [nom, titre, horloge] = lignes
 
   const [boutonVisible, setBoutonVisible] = useState(false)
@@ -37,7 +47,7 @@ export default function Hud({ actif, focus, masque, verrou, onCamera }: Props) {
     if (!termine) return
     const minuteur = setTimeout(() => {
       setBoutonVisible(true)
-      jouerTouche()
+      taper()
     }, DELAI_BOUTON)
     return () => clearTimeout(minuteur)
   }, [termine])
