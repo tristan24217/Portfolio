@@ -17,9 +17,9 @@ const DELAI_BOUTON = FRAPPE.vitesse
 type Props = {
   actif: boolean
   focus: boolean
-  verrou: boolean
+  verrou?: boolean
   masque: boolean
-  onCamera: () => void
+  onCamera?: () => void
 }
 
 export default function Hud({ actif, focus, masque, verrou, onCamera }: Props) {
@@ -59,7 +59,7 @@ export default function Hud({ actif, focus, masque, verrou, onCamera }: Props) {
 
       <div className="hud-ligne">
         {horloge.visible && <BlocTexte complet={heure} affiche={horloge.texte} classe="hud-heure" />}
-        {boutonVisible && (
+        {boutonVisible && onCamera && (
           <button
             className={`hud-bloc hud-bouton hud-icone${verrou ? ' hud-actif' : ''}`}
             onClick={onCamera}

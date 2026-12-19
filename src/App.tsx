@@ -1,54 +1,37 @@
-import { Suspense, useCallback, useState } from 'react'
-import { Canvas } from '@react-three/fiber'
-import { Perf } from 'r3f-perf'
-import Ambiance from './three/Ambiance'
-import CameraRig from './three/CameraRig'
-import Scene from './three/Scene'
-import Chargement from './ui/Chargement'
-import Hud from './ui/Hud'
-import { debloquerSon } from './audio/clavier'
-import { useNavigation } from './hooks/useNavigation'
-import { usePremiereInteraction } from './hooks/usePremiereInteraction'
-import { useTouche } from './hooks/useTouche'
-import { VUE_ENSEMBLE } from './config/scene'
+import { Component, lazy, Suspense, type ReactNode } from 'react'
+import Repli from './ui/Repli'
+import { webgl2Disponible } from './utils/webgl'
+
+// Chargée seulement si WebGL2 est là
+const Scene3D = lazy(() => import('./Scene3D'))
 
 export default function App() {
-  const [demarre, setDemarre] = useState(false)
-  const { vue, verrou, aller, retour, basculerVerrou } = useNavigation()
-
-  const surChaise = useCallback(() => aller('ecran'), [aller])
-  const surEcran = useCallback(() => aller('zoom'), [aller])
-
-  usePremiereInteraction(() => {
-    debloquerSon()
-    setDemarre(true)
-  })
-  useTouche('Escape', retour)
+  if (!webgl2Disponible) return <Repli />
 
   return (
-    <>
-      <Canvas
-        dpr={[1, 1.5]}
-        frameloop="demand"
-        camera={{ position: VUE_ENSEMBLE.position, fov: 35 }}
-        style={{ isolation: 'isolate' }}
-      >
-        {import.meta.env.DEV && <Perf position="bottom-right" />}
-        {/* Pendant le chargement, seule la scène attend : le Canvas et le reste de la page continuent de vivre */}
-        <Suspense fallback={null}>
-          <Ambiance />
-          <Scene vue={vue} onChaise={surChaise} onEcran={surEcran} />
-          <CameraRig vue={vue} verrou={verrou} />
-        </Suspense>
-      </Canvas>
-      <Hud
-        actif={demarre}
-        focus={vue !== 'ensemble'}
-        masque={vue === 'zoom'}
-        verrou={verrou}
-        onCamera={basculerVerrou}
-      />
-      <Chargement />
-    </>
+    <Garde repli={<Repli />}>
+      <Suspense fallback={null}>
+        <Scene3D />
+      </Suspense>
+    </Garde>
   )
+}
+
+type PropsGarde = { children: ReactNode; repli: ReactNode }
+
+// Si la scène plante, on passe au repli
+class Garde extends Component<PropsGarde, { erreur: boolean }> {
+  state = { erreur: false }
+
+  static getDerivedStateFromError() {
+    return { erreur: true }
+  }
+
+  componentDidCatch(erreur: unknown) {
+    console.error('Scène 3D indisponible, passage au repli :', erreur)
+  }
+
+  render() {
+    return this.state.erreur ? this.props.repli : this.props.children
+  }
 }
