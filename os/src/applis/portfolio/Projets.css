@@ -1017,7 +1017,7 @@
 
 .pr-fiche {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--colonnes, 4), minmax(0, 1fr));
   gap: 16px;
   margin: 36px 0 0;
   padding: 22px 0;

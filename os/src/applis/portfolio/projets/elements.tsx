@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 import type { LucideIcon } from 'lucide-react'
 import { Technos, type TechnoId } from './technos'
 
@@ -43,7 +43,7 @@ export function EnTete({
   )
 }
 
-// Capture d'écran avec légende (cadre vide si l'image est manquante).
+// Capture d'écran avec légende.
 export function Capture({
   image,
   legende,
@@ -71,7 +71,7 @@ export function Capture({
 // Chiffres clés sur une ligne
 export function Fiche({ chiffres }: { chiffres: [string, string][] }) {
   return (
-    <dl className="pr-fiche">
+        <dl className="pr-fiche" style={{ '--colonnes': chiffres.length } as CSSProperties}>
       {chiffres.map(([valeur, texte]) => (
         <div key={texte}>
           <dt>{valeur}</dt>

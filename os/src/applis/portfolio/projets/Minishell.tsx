@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ExternalLink } from 'lucide-react'
 import { lireReglages } from '../../../reglages/reglages'
-import { EnTete } from './elements'
+import { EnTete, Fiche } from './elements'
 
 type Ligne = { invite?: string; texte: string; erreur?: boolean }
 
@@ -153,6 +153,13 @@ export default function Minishell() {
         <TerminalAnime />
         <p className="ms-legende">Une session enregistrée dans minishell, rejouée telle quelle</p>
       </div>
+
+      <Fiche
+        chiffres={[
+          ['7', 'commandes intégrées'],
+          ['~2 000', 'lignes de C'],
+        ]}
+      />
 
       <section className="pr-section">
         <h2>Le projet</h2>
