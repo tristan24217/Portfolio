@@ -921,9 +921,34 @@
 .ft-galerie,
 .mc-galerie {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 18px 16px;
-  margin-top: 28px;
+  margin-top: 32px;
+}
+
+/* ft_minecraft : quatre cartes en grille, capture puis texte */
+.mc-cartes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px 28px;
+  margin-top: 20px;
+}
+
+.mc-cartes .pr-capture img {
+  aspect-ratio: 16 / 9;
+}
+
+.mc-cartes .pr-capture figcaption {
+  display: none;
+}
+
+.mc-cartes h3 {
+  margin: 14px 0 6px;
+  font: 800 19px/1.2 var(--police-titre);
+}
+
+.portfolio-article .mc-cartes p {
+  margin: 0;
 }
 
 .ft-galerie figure,
@@ -1115,7 +1140,8 @@
 
   .se-galerie,
   .ft-galerie,
-  .mc-galerie {
+  .mc-galerie
+  .mc-cartes {
     grid-template-columns: minmax(0, 1fr);
   }
 
