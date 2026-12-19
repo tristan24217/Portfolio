@@ -1,23 +1,20 @@
 import { CARTE, kilometres, projeter } from './carteFrance'
 
-// Villes indiquées
+// Villes recherchées
 const VILLES = [
   { nom: 'Montpellier', lon: 3.8767, lat: 43.6108, cote: 'droite' },
   { nom: 'Toulouse', lon: 1.4442, lat: 43.6047, cote: 'gauche' },
   { nom: 'Perpignan', lon: 2.8948, lat: 42.6887, cote: 'gauche' },
 ] as const
-const RAYON = 40 // km autour de chaque ville
+const RAYON = 40 // rayon autour de chaque ville
 
 const PARIS = projeter(2.3522, 48.8566)
 
-// Zone arrondie autour des villes : les côtés du polygone qu'elles forment, repoussés de r vers l'extérieur
-// et reliés par des arcs de cercle autour de chaque ville
 function zone(points: [number, number][], r: number) {
   const n = points.length
   const cx = points.reduce((s, p) => s + p[0], 0) / n
   const cy = points.reduce((s, p) => s + p[1], 0) / n
 
-  // Normale de chaque côté, tournée vers l'extérieur
   const normales = points.map(([ax, ay], i) => {
     const [bx, by] = points[(i + 1) % n]
     const l = Math.hypot(bx - ax, by - ay)
@@ -40,7 +37,6 @@ function zone(points: [number, number][], r: number) {
   return chemin.join('') + 'Z'
 }
 
-// Carte de France dessinée aux couleurs de l'OS, avec la zone où je cherche un stage
 export default function CarteFrance() {
   const villes = VILLES.map((v) => ({ ...v, point: projeter(v.lon, v.lat) }))
   const forme = zone(
