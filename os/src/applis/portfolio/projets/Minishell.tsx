@@ -203,7 +203,7 @@ export default function Minishell() {
           </div>
 
           <div className="ms-terminaux">
-            <Terminal titre="Un autre terminal, pendant « cat | grep pomme | wc -l »" lignes={PROCESSUS} />
+            <Terminal titre="Un autre terminal, pendant 'cat | grep pomme | wc -l'" lignes={PROCESSUS} />
             <Terminal titre="minishell - ~/demo" lignes={GUILLEMETS} />
           </div>
         </div>

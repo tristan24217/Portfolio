@@ -11,7 +11,8 @@
     "dev:os": "npm run dev -w os",
     "build": "tsc -b && vite build && npm run build -w os",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "modele": "npx -y @gltf-transform/cli@4 optimize modeles/scene.glb public/models/scene.glb --compress meshopt --texture-compress webp --texture-size 1024 --simplify false --join false --flatten false --instance false --palette false"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.8",
