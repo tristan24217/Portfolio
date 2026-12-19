@@ -13,7 +13,7 @@
   --bordure-active-2: #00ff99;
   --bordure-inactive: rgba(89, 89, 89, 0.67);
   --police: 'JetBrains Mono', ui-monospace, monospace;
-  --police-titre: 'Fraunces', Georgia, serif;
+  --police-titre: 'Fraunces Variable', Georgia, serif;
 }
 
 .animations-reduites *,
