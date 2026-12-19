@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ExternalLink } from 'lucide-react'
 import { lireReglages } from '../../../reglages/reglages'
-import { EnTete, Fiche } from './elements'
+import { EnTete } from './elements'
 
 type Ligne = { invite?: string; texte: string; erreur?: boolean }
 
@@ -166,61 +166,38 @@ export default function Minishell() {
           et wait. Et toute la mémoire se gère à la main, dans un programme qui doit tourner longtemps sans fuir.
         </p>
       </section>
-
-      <Fiche
-        chiffres={[
-          ['7', 'commandes intégrées'],
-          ['4', 'redirections'],
-          ['0', 'variable globale'],
-          ['~2 000', 'lignes de C'],
-        ]}
-      />
-
+      
       <section className="pr-section">
         <h2>Sous le capot</h2>
 
-        <div className="pr-bloc">
-          <div>
+        <div className="pr-bloc pr-bloc-haut">
+          <div className="ms-textes">
             <h3>Un processus par commande</h3>
             <p>
               La ligne est d'abord découpée en mots et en opérateurs, puis regroupée en commandes. minishell lance
-              ensuite un processus enfant par commande, relie la sortie de chacune à l'entrée de la suivante, et attend
-              qu'elles aient toutes fini. Le code de retour de la dernière devient <code>$?</code>.
+              ensuite un processus enfant par commande, relie la sortie de chacune à l'entrée de la suivante et attend
+              qu'elles aient toutes fini : le code de retour de la dernière devient <code>$?</code>. Seules les
+              commandes intégrées comme <code>cd</code> ou <code>export</code>, lancées seules, tournent dans le shell
+              lui-même. Dans un enfant, elles modifieraient un processus qui disparaît aussitôt.
             </p>
-            <p>
-              Seules exceptions : <code>cd</code>, <code>export</code> et les autres commandes intégrées, lancées seules,
-              tournent dans le shell lui-même. Dans un enfant, elles modifieraient un processus qui disparaît aussitôt.
-            </p>
-          </div>
-          <Terminal titre="Un autre terminal, pendant « cat | grep pomme | wc -l »" lignes={PROCESSUS} />
-        </div>
 
-        <div className="pr-bloc pr-bloc-inverse">
-          <div>
-            <h3>Guillemets et variables</h3>
+            <h3>Guillemets, heredoc et signaux</h3>
             <p>
               Entre guillemets simples, rien n'est interprété. Entre guillemets doubles, les variables sont remplacées
-              par leur valeur et les espaces sont gardés tels quels. Une variable qui n'existe pas devient une chaîne
-              vide, comme dans bash.
+              par leur valeur et les espaces gardés tels quels, et une variable qui n'existe pas devient une chaîne
+              vide.
             </p>
-          </div>
-          <Terminal titre="minishell - ~/demo" lignes={GUILLEMETS} />
-        </div>
-
-        <div className="pr-bloc pr-bloc-texte">
-          <div>
-            <h3>Le heredoc</h3>
             <p>
               Avec <code>cat &lt;&lt; FIN</code>, minishell lit les lignes suivantes jusqu'au mot FIN, les écrit dans un
-              fichier temporaire et le donne en entrée à la commande.
+              fichier temporaire et le donne en entrée à la commande. Au clavier, Ctrl-C efface la ligne en cours et
+              affiche une nouvelle invite, Ctrl-\ ne fait rien, et Ctrl-D sur une ligne vide quitte le shell. Le tout se
+              comporte comme dans bash.
             </p>
           </div>
-          <div>
-            <h3>Les signaux</h3>
-            <p>
-              Ctrl-C efface la ligne en cours et affiche une nouvelle invite, Ctrl-\ ne fait rien, et Ctrl-D sur une
-              ligne vide quitte le shell. Comme dans bash.
-            </p>
+
+          <div className="ms-terminaux">
+            <Terminal titre="Un autre terminal, pendant « cat | grep pomme | wc -l »" lignes={PROCESSUS} />
+            <Terminal titre="minishell - ~/demo" lignes={GUILLEMETS} />
           </div>
         </div>
       </section>

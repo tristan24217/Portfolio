@@ -549,6 +549,16 @@
   align-items: start;
 }
 
+.ms-textes h3:not(:first-child) {
+  margin-top: 28px;
+}
+
+.ms-terminaux {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
 .pr-crt {
   position: relative;
   aspect-ratio: 16 / 10;
