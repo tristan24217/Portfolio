@@ -1,4 +1,3 @@
-import { lancerAppli } from '../lancer'
 import CarteFrance from './CarteFrance'
 import type { PropsRubrique } from './navigation'
 import './APropos.css'
@@ -22,19 +21,32 @@ const EMAIL = 'tristan.reig@gmail.com'
 export default function APropos({ aller }: PropsRubrique) {
   return (
     <div className="ap">
-      <header className="ap-intro">
-        <h1>Bienvenue</h1>
-        <p className="portfolio-chapo">Je m'appelle Tristan Reig, je suis étudiant en informatique à Montpellier.</p>
-        <p>
-          Je suis en Master IMAGINE à l'Université de Montpellier, un parcours tourné vers l'image, la 3D et le
-          jeu vidéo, et je suis en parallèle la formation de l'École 42 à Perpignan.
-        </p>
-        <p>
-          Je m'intéresse surtout à la programmation, à la modélisation 3D et à la conception d'applications. Ce
-          portfolio en est un bon exemple : la scène 3D et le petit système d'exploitation affiché sur l'écran sont
-          entièrement faits en React et Three.js.
-        </p>
-      </header>
+      <div className="ap-haut">
+        <header className="ap-intro">
+          <h1>Bienvenue</h1>
+          <p className="portfolio-chapo">Je m'appelle Tristan Reig, je suis étudiant en informatique à Montpellier.</p>
+          <p>
+            Je suis en Master IMAGINE à l'Université de Montpellier, un parcours tourné vers l'image, la 3D et le
+            jeu vidéo, et je suis en parallèle la formation de l'École 42 à Perpignan.
+          </p>
+          <p>
+            Je m'intéresse surtout à la programmation, à la modélisation 3D et à la conception d'applications. Ce
+            portfolio en est un bon exemple : la scène 3D et le petit système d'exploitation affiché sur l'écran sont
+            entièrement faits en React et Three.js.
+          </p>
+        </header>
+
+        <section className="ap-recherche">
+          <h2>Ce que je cherche</h2>
+          <p>
+            Un stage de cinq à six mois à partir de janvier 2028, pour le second semestre de mon M2. Je suis ouvert à
+            l'animation 3D, au jeu vidéo et au développement logiciel ou système, autour de Montpellier, de Toulouse
+            et de Perpignan.
+          </p>
+        </section>
+
+        <CarteFrance />
+      </div>
 
       <section>
         <h2>Parcours</h2>
@@ -65,31 +77,6 @@ export default function APropos({ aller }: PropsRubrique) {
             </div>
           ))}
         </div>
-      </section>
-
-      <section className="ap-recherche">
-        <div>
-          <h2>Ce que je cherche</h2>
-          <p>
-            Un stage de six mois, de janvier ou février à juin 2028, pour le second semestre de mon M2. Je suis
-            ouvert à l'animation 3D, au jeu vidéo et au développement logiciel ou système, autour de Montpellier,
-            de Toulouse et de Perpignan.
-          </p>
-        </div>
-        <CarteFrance />
-      </section>
-
-      <section>
-        <h2>En dehors des études</h2>
-        <p>
-          En dehors de l'informatique, j'écoute énormément de musique, surtout de l'indie-pop. Ma playlist du moment
-          tourne d'ailleurs dans l'appli{' '}
-          <button className="ap-lien" onClick={() => lancerAppli('musique')}>
-            Musique
-          </button>{' '}
-          de ce bureau. Je joue aussi aux jeux vidéo, plutôt des jeux de survie et de survival horror, et je suis le
-          football de près, en particulier la Ligue des champions.
-        </p>
       </section>
 
       <footer className="ap-fin">
