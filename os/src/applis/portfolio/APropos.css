@@ -13,35 +13,11 @@
 }
 
 .ap-intro {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 240px;
-  gap: 48px;
-  align-items: start;
   margin-bottom: -12px;
 }
 
 .portfolio-article .ap-intro .portfolio-chapo {
   margin-bottom: 22px;
-}
-
-.ap-photo {
-  margin: 8px 0 0;
-}
-
-.ap-photo img,
-.ap-photo-vide {
-  display: block;
-  width: 100%;
-  aspect-ratio: 3 / 4;
-  border-radius: 10px;
-  object-fit: cover;
-}
-
-.ap-photo-vide {
-  display: grid;
-  place-items: center;
-  border: 2px dashed var(--bordure);
-  color: var(--texte-doux);
 }
 
 .ap-parcours {
@@ -228,7 +204,6 @@
     gap: 32px;
   }
 
-  .ap-intro,
   .ap-competences,
   .ap-recherche {
     grid-template-columns: minmax(0, 1fr);
@@ -240,14 +215,5 @@
 
   .carte-france {
     max-width: 340px;
-  }
-
-  .ap-photo {
-    max-width: 240px;
-  }
-
-  .ap-parcours li {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 4px;
   }
 }

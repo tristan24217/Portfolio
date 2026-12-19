@@ -1,19 +1,17 @@
 import { useState } from 'react'
-import { Check, Database, Info, Keyboard, Monitor, Palette, RotateCcw, Trash2, Volume2, type LucideIcon } from 'lucide-react'
+import { Check, Info, Keyboard, Monitor, Palette, RotateCcw, Volume2, type LucideIcon } from 'lucide-react'
 import { FONDS } from '../../fonds/fonds'
-import { redemarrer } from '../../redemarrage/etat'
-import { ACCENTS, PAR_DEFAUT, modifier, reinitialiserReglages, useReglages, type AccentId } from '../../reglages/reglages'
+import { ACCENTS, PAR_DEFAUT, modifier, useReglages, type AccentId } from '../../reglages/reglages'
 import { toutesLesApplis, type AppliId } from '../applis'
 import './Parametres.css'
 
-type SectionId = 'apparence' | 'son' | 'bureau' | 'raccourcis' | 'donnees' | 'apropos'
+type SectionId = 'apparence' | 'son' | 'bureau' | 'raccourcis' | 'apropos'
 
 const SECTIONS: { id: SectionId; titre: string; Icone: LucideIcon }[] = [
   { id: 'apparence', titre: 'Apparence', Icone: Palette },
   { id: 'son', titre: 'Son', Icone: Volume2 },
   { id: 'bureau', titre: 'Bureau', Icone: Monitor },
   { id: 'raccourcis', titre: 'Raccourcis clavier', Icone: Keyboard },
-  { id: 'donnees', titre: 'Données', Icone: Database },
   { id: 'apropos', titre: 'À propos', Icone: Info },
 ]
 
@@ -44,7 +42,6 @@ export default function Parametres() {
             {section === 'son' && <Son />}
             {section === 'bureau' && <Bureau />}
             {section === 'raccourcis' && <Raccourcis />}
-            {section === 'donnees' && <Donnees />}
             {section === 'apropos' && <APropos />}
           </div>
         </div>
@@ -292,65 +289,6 @@ function Bureau() {
               {nom}
             </button>
           ))}
-        </div>
-      </section>
-    </>
-  )
-}
-
-// ——— Données ———
-
-// Ce que l'OS garde dans le navigateur du visiteur
-const PREFIXES = ['os-', 'mot-', 'connexions-']
-
-function Donnees() {
-  const [confirmer, setConfirmer] = useState(false)
-
-  const reinitialiser = () => {
-    try {
-      Object.keys(localStorage)
-        .filter((cle) => PREFIXES.some((p) => cle.startsWith(p)))
-        .forEach((cle) => localStorage.removeItem(cle))
-    } catch {
-      // Stockage indisponible
-    }
-    reinitialiserReglages()
-    redemarrer()
-  }
-
-  return (
-    <>
-      <h2>Données</h2>
-      <section className="pa-groupe">
-        <h3>Enregistré dans ce navigateur</h3>
-        <ul className="pa-liste">
-          <li>Les réglages : fond d'écran, couleurs, fenêtres, son et bureau</li>
-          <li>La progression du Wordle et de Connections</li>
-        </ul>
-        <p className="pa-aide">Rien n'est envoyé sur un serveur : tout reste sur cet appareil.</p>
-      </section>
-
-      <section className="pa-groupe">
-        <h3>Réinitialiser</h3>
-        <div className="pa-danger">
-          <span>
-            <strong>Tout effacer et redémarrer</strong>
-            <span className="pa-aide">Les réglages reviennent par défaut et les parties sont perdues.</span>
-          </span>
-          {confirmer ? (
-            <span className="pa-danger-boutons">
-              <button className="pa-bouton" onClick={() => setConfirmer(false)}>
-                Annuler
-              </button>
-              <button className="pa-bouton pa-bouton-danger" onClick={reinitialiser}>
-                Confirmer
-              </button>
-            </span>
-          ) : (
-            <button className="pa-bouton pa-bouton-danger" onClick={() => setConfirmer(true)}>
-              <Trash2 size={14} aria-hidden /> Réinitialiser
-            </button>
-          )}
         </div>
       </section>
     </>

@@ -32,7 +32,6 @@ export type Projet = {
   documents?: { fichier: string; legende?: string }[]
   // Page de détail du projet
   Page?: ComponentType
-  enCours?: boolean
   // Texte du cadre vide quand le projet n'a pas encore d'image
   attente?: string
 }
@@ -126,7 +125,6 @@ export const PROJETS: Projet[] = [
     annee: '2027',
     accroche: 'Un éditeur de texte pour le terminal, en C, sans aucune bibliothèque.',
     technos: ['c', 'linux'],
-    enCours: true,
   },
   // Rendu & animation
   {

@@ -23,23 +23,17 @@ export default function APropos({ aller }: PropsRubrique) {
   return (
     <div className="ap">
       <header className="ap-intro">
-        <div>
-          <h1>Bienvenue</h1>
-          <p className="portfolio-chapo">Je m'appelle Tristan Reig, je suis étudiant en informatique à Montpellier.</p>
-          <p>
-            Je suis en Master IMAGINE à l'Université de Montpellier, un parcours tourné vers l'image, la 3D et le
-            jeu vidéo, et je suis en parallèle la formation de l'École 42 à Perpignan.
-          </p>
-          <p>
-            Je m'intéresse surtout à la programmation, à la modélisation 3D et à la conception d'applications. Ce
-            portfolio en est un bon exemple : la scène 3D et le petit système d'exploitation affiché sur l'écran sont
-            entièrement faits en React et Three.js.
-          </p>
-        </div>
-
-        <figure className="ap-photo">
-          <div className="ap-photo-vide">Photo</div>
-        </figure>
+        <h1>Bienvenue</h1>
+        <p className="portfolio-chapo">Je m'appelle Tristan Reig, je suis étudiant en informatique à Montpellier.</p>
+        <p>
+          Je suis en Master IMAGINE à l'Université de Montpellier, un parcours tourné vers l'image, la 3D et le
+          jeu vidéo, et je suis en parallèle la formation de l'École 42 à Perpignan.
+        </p>
+        <p>
+          Je m'intéresse surtout à la programmation, à la modélisation 3D et à la conception d'applications. Ce
+          portfolio en est un bon exemple : la scène 3D et le petit système d'exploitation affiché sur l'écran sont
+          entièrement faits en React et Three.js.
+        </p>
       </header>
 
       <section>
@@ -78,8 +72,8 @@ export default function APropos({ aller }: PropsRubrique) {
           <h2>Ce que je cherche</h2>
           <p>
             Un stage de six mois, de janvier ou février à juin 2028, pour le second semestre de mon M2. Je suis
-            ouvert à l'animation 3D, au jeu vidéo et au développement logiciel ou système, autour de Montpellier et
-            de Perpignan.
+            ouvert à l'animation 3D, au jeu vidéo et au développement logiciel ou système, autour de Montpellier,
+            de Toulouse et de Perpignan.
           </p>
         </div>
         <CarteFrance />

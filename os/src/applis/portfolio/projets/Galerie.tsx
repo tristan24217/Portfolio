@@ -51,10 +51,7 @@ function Oeuvre({ projet, onOuvrir }: { projet: Projet; onOuvrir: () => void }) 
 function Etiquette({ projet, legende }: { projet: Projet; legende?: string }) {
   return (
     <figcaption className="ga-etiquette">
-      <span className="ga-etiquette-titre">
-        <strong>{projet.titre}</strong>
-        {projet.enCours && <span className="ga-etiquette-encours">En cours</span>}
-      </span>
+      <strong className="ga-etiquette-titre">{projet.titre}</strong>
       <span className="ga-etiquette-infos">
         {projet.annee} · {projet.cadre}
       </span>
@@ -69,7 +66,7 @@ function Cadre({ projet, video, onOuvrir }: { projet: Projet; video: RefObject<H
   if (!premier) {
     return (
       <div className="ga-cadre ga-vide">
-        {projet.enCours ? <em className="pj-en-cours">En cours</em> : <em>{projet.attente ?? 'Bientôt'}</em>}
+        <em>{projet.attente ?? 'Bientôt'}</em>
       </div>
     )
   }
@@ -90,7 +87,8 @@ function Cadre({ projet, video, onOuvrir }: { projet: Projet; video: RefObject<H
   )
 }
 
-const BANDE = 46
+// Hauteur de la barre de lecture sous une vidéo
+const BARRE = 46
 
 function Document({
   proportions,
@@ -104,9 +102,9 @@ function Document({
   children: ReactNode
 }) {
   return (
-    <div className="ga-oeuvre-vue" style={{ '--proportions': proportions, '--reserve': `${BANDE}px` } as CSSProperties}>
+    <div className="ga-oeuvre-vue" style={{ '--proportions': proportions, '--reserve': `${barre ? BARRE : 0}px` } as CSSProperties}>
       {children}
-      {barre ?? <div className="ga-bande" />}
+      {barre}
       {etiquette}
     </div>
   )

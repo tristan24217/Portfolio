@@ -90,9 +90,6 @@ export function modifier(changements: Partial<Reglages>) {
 
 export const lireReglages = () => reglages
 
-// Remet tous les réglages par défaut
-export const reinitialiserReglages = () => modifier(PAR_DEFAUT)
-
 export function useReglages() {
   return useSyncExternalStore(
     (f) => {
