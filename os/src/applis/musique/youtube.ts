@@ -14,17 +14,6 @@ export type Playlist = {
 }
 
 const API = 'https://www.googleapis.com/youtube/v3'
-const MAX_VIDEOS = 200
-
-type ElementPlaylist = {
-  snippet: {
-    title: string
-    videoOwnerChannelTitle?: string
-    resourceId: { videoId: string }
-    thumbnails?: { maxres?: { url: string }; medium?: { url: string }; default?: { url: string } }
-  }
-  status?: { privacyStatus: string }
-}
 
 type ReponseApi<T> = { items?: T[]; nextPageToken?: string; error?: { message: string } }
 
@@ -40,46 +29,45 @@ function lireDuree(iso: string) {
   return m ? Number(m[1] ?? 0) * 3600 + Number(m[2] ?? 0) * 60 + Number(m[3] ?? 0) : 0
 }
 
-export async function chargerPlaylist(id: string, cle: string): Promise<Playlist> {
-  const [infos] = (await appeler<{ snippet: { title: string } }>('playlists', { part: 'snippet', id }, cle)).items ?? []
-  if (!infos) throw new Error('playlist introuvable (elle doit être publique ou non répertoriée)')
+// Liste écrite chaque lundi par scripts/decouvertes.mjs
+type ListeDecouvertes = { titre: string; semaine: string; titres: { id: string; titre: string; artiste: string }[] }
 
-  const elements: ElementPlaylist[] = []
-  let page: string | undefined
-  do {
-    const r = await appeler<ElementPlaylist>(
-      'playlistItems',
-      { part: 'snippet,status', playlistId: id, maxResults: '50', ...(page ? { pageToken: page } : {}) },
-      cle,
-    )
-    elements.push(...(r.items ?? []))
-    page = r.nextPageToken
-  } while (page && elements.length < MAX_VIDEOS)
+type InfosVideo = {
+  id: string
+  snippet: { thumbnails?: { maxres?: { url: string }; medium?: { url: string }; default?: { url: string } } }
+  contentDetails: { duration: string }
+  status: { embeddable: boolean }
+}
 
-  const lisibles = elements.filter((e) => e.status?.privacyStatus !== 'private' && e.snippet.thumbnails)
+export async function chargerDecouvertes(cle: string): Promise<Playlist> {
+  const r = await fetch(`${import.meta.env.BASE_URL}musique/decouvertes.json`)
+  if (!r.ok) throw new Error('liste des Découvertes introuvable')
+  const liste = (await r.json()) as ListeDecouvertes
 
-  const durees = new Map<string, number>()
-  for (let i = 0; i < lisibles.length; i += 50) {
-    const ids = lisibles.slice(i, i + 50).map((e) => e.snippet.resourceId.videoId)
-    const r = await appeler<{ id: string; contentDetails: { duration: string } }>(
-      'videos',
-      { part: 'contentDetails', id: ids.join(',') },
-      cle,
-    )
-    r.items?.forEach((v) => durees.set(v.id, lireDuree(v.contentDetails.duration)))
+  const infos = new Map<string, InfosVideo>()
+  for (let i = 0; i < liste.titres.length; i += 50) {
+    const ids = liste.titres.slice(i, i + 50).map((t) => t.id)
+    const reponse = await appeler<InfosVideo>('videos', { part: 'snippet,contentDetails,status', id: ids.join(',') }, cle)
+    reponse.items?.forEach((v) => infos.set(v.id, v))
   }
 
+  // Une vidéo supprimée est sautée
+  const lisibles = liste.titres.filter((t) => infos.get(t.id)?.status.embeddable)
   return {
-    titre: infos.snippet.title,
-    lien: `https://www.youtube.com/playlist?list=${id}`,
-    videos: lisibles.map((e) => ({
-      id: e.snippet.resourceId.videoId,
-      titre: e.snippet.title,
-      chaine: (e.snippet.videoOwnerChannelTitle ?? '').replace(/ - Topic$/, ''),
-      miniature: e.snippet.thumbnails?.medium?.url ?? e.snippet.thumbnails?.default?.url ?? '',
-      pochette: e.snippet.thumbnails?.maxres?.url ?? e.snippet.thumbnails?.medium?.url ?? '',
-      duree: durees.get(e.snippet.resourceId.videoId) ?? 0,
-    })),
+    titre: liste.titre,
+    lien: `https://www.youtube.com/watch_videos?video_ids=${lisibles.map((t) => t.id).join(',')}`,
+    videos: lisibles.map((t) => {
+      const v = infos.get(t.id)!
+      const images = v.snippet.thumbnails
+      return {
+        id: t.id,
+        titre: t.titre,
+        chaine: t.artiste,
+        miniature: images?.medium?.url ?? images?.default?.url ?? '',
+        pochette: images?.maxres?.url ?? images?.medium?.url ?? '',
+        duree: lireDuree(v.contentDetails.duration),
+      }
+    }),
   }
 }
 

@@ -5,11 +5,9 @@ import Curseur from './Curseur'
 import { enregistrerBasculer, signalerLecture } from './etat'
 import Paroles from './Paroles'
 import Separateur from './Separateur'
-import { chargerLecteur, chargerPlaylist, type LecteurYT, type Playlist } from './youtube'
+import { chargerDecouvertes, chargerLecteur, type LecteurYT, type Playlist } from './youtube'
 import './Musique.css'
 
-// Identifiant de ta playlist YouTube
-const PLAYLIST_YOUTUBE = 'OLAK5uy_msYZvB4nIlIHiuHMxqrI71oIKbfHqoti4'
 const CLE = import.meta.env.VITE_YOUTUBE_CLE as string | undefined
 
 // Panneau des paroles
@@ -41,7 +39,7 @@ function melanger(n: number, premier: number) {
 export default function Musique() {
   const [playlist, setPlaylist] = useState<Playlist | null>(null)
   const [erreur, setErreur] = useState<string | null>(
-    !CLE ? 'il manque la clé YouTube (VITE_YOUTUBE_CLE dans os/.env.local)' : !PLAYLIST_YOUTUBE ? "il manque l'identifiant de la playlist (PLAYLIST_YOUTUBE dans Musique.tsx)" : null,
+    !CLE ? 'il manque la clé YouTube (VITE_YOUTUBE_CLE dans os/.env.local)' : null,
   )
   const [index, setIndex] = useState(0)
   const [pret, setPret] = useState(false)
@@ -88,9 +86,9 @@ export default function Musique() {
 
   // Liste des vidéos
   useEffect(() => {
-    if (!CLE || !PLAYLIST_YOUTUBE) return
+    if (!CLE) return
     let annule = false
-    chargerPlaylist(PLAYLIST_YOUTUBE, CLE)
+    chargerDecouvertes(CLE)
       .then((p) => !annule && setPlaylist(p))
       .catch((e: Error) => !annule && setErreur(e.message))
     return () => {
