@@ -34,7 +34,14 @@ jobs:
         run: |
           URL="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/os/musique/decouvertes.json"
           if curl -fsS "$URL" -o /tmp/decouvertes.json; then
-            mv /tmp/decouvertes.json os/public/musique/decouvertes.json
+            node -e '
+              const fs = require("fs")
+              const depot = "os/public/musique/decouvertes.json"
+              const enLigne = JSON.parse(fs.readFileSync("/tmp/decouvertes.json")).semaine
+              const local = JSON.parse(fs.readFileSync(depot)).semaine
+              if (enLigne > local) fs.copyFileSync("/tmp/decouvertes.json", depot)
+              console.log(`En ligne : ${enLigne}, dépôt : ${local} → on garde ${enLigne > local ? "celle en ligne" : "celle du dépôt"}`)
+            '
           else
             echo "Pas de liste en ligne : on garde celle du dépôt"
           fi

@@ -56,19 +56,31 @@ async function derniersTitres(acces) {
     .map((t) => ({ titre: t.name, artistes: t.artists.map((a) => a.name) }))
 }
 
-const sansAccents = (texte) =>
+const sansEntites = (texte) =>
   texte
+    .replace(/&#39;/g, "'")
+    .replace(/&quot;/g, '"')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&amp;/g, '&')
+
+const sansAccents = (texte) =>
+  sansEntites(texte)
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
 
-// Cherche la vidéo d'un titre
+// Mots qui signalent une autre version que l'originale
+const MARQUEURS = ['edit', 'remix', 'mix', 'live', 'acoustic', 'acoustique', 'sped up', 'slowed', 'reverb',
+  'instrumental', 'version', 'cover', 'karaoke', 'demo']
+
+// Cherche la vidéo d'un titre.
 async function chercherVideo({ titre, artistes }) {
   const parametres = {
     part: 'snippet',
     type: 'video',
     videoEmbeddable: 'true',
-    maxResults: '5',
+    maxResults: '10',
     q: `${artistes[0]} ${titre}`,
     key: VITE_YOUTUBE_CLE,
   }
@@ -82,13 +94,25 @@ async function chercherVideo({ titre, artistes }) {
   const artiste = sansAccents(artistes[0])
   const nom = sansAccents(titre)
   const chaine = (v) => sansAccents(v.snippet.channelTitle)
-  const topic = resultats.find((v) => chaine(v) === `${artiste} - topic`)
   const titreVideo = (v) => sansAccents(v.snippet.title)
-  const officiel = resultats.find((v) => chaine(v).includes(artiste) && titreVideo(v).includes(nom))
-  const nomme = resultats.find((v) => titreVideo(v).includes(artiste) && titreVideo(v).includes(nom))
-  const choisi = topic ?? officiel ?? nomme ?? resultats[0]
-  const source = topic ? 'Topic' : officiel ? 'chaîne' : nomme ? 'titre' : 'premier résultat'
-  return choisi && { id: choisi.id.videoId, source }
+  const contient = (texte, mot) => new RegExp(`\\b${mot}\\b`).test(texte)
+  const autreVersion = (v) => MARQUEURS.some((m) => contient(titreVideo(v), m) && !contient(nom, m))
+  const topic = (v) => chaine(v) === `${artiste} - topic`
+
+  const criteres = [
+    ['Topic', (v) => topic(v) && titreVideo(v) === nom],
+    ['Topic', (v) => topic(v) && titreVideo(v).includes(nom)],
+    ['chaîne', (v) => chaine(v).includes(artiste) && titreVideo(v).includes(nom)],
+    ['titre', (v) => titreVideo(v).includes(artiste) && titreVideo(v).includes(nom)],
+  ]
+  const originales = resultats.filter((v) => !autreVersion(v))
+  for (const liste of [originales, resultats]) {
+    for (const [source, critere] of criteres) {
+      const choisi = liste.find(critere)
+      if (choisi) return { id: choisi.id.videoId, source }
+    }
+  }
+  return resultats[0] && { id: resultats[0].id.videoId, source: 'premier résultat' }
 }
 
 const titres = await derniersTitres(await jetonSpotify())
