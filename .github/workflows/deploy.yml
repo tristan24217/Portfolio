@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # MàJ des nouvelles découvertes de la semaine
+  schedule:
+    - cron: '17 11 * * 1'
 
 permissions:
   contents: read
@@ -26,6 +29,25 @@ jobs:
           cache: npm
 
       - run: npm ci
+
+      - name: Découvertes déjà en ligne
+        run: |
+          URL="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/os/musique/decouvertes.json"
+          if curl -fsS "$URL" -o /tmp/decouvertes.json; then
+            mv /tmp/decouvertes.json os/public/musique/decouvertes.json
+          else
+            echo "Pas de liste en ligne : on garde celle du dépôt"
+          fi
+
+      - name: Découvertes de la semaine
+        if: github.event_name != 'push'
+        continue-on-error: true
+        env:
+          SPOTIFY_CLIENT_ID: ${{ secrets.SPOTIFY_CLIENT_ID }}
+          SPOTIFY_CLIENT_SECRET: ${{ secrets.SPOTIFY_CLIENT_SECRET }}
+          SPOTIFY_REFRESH_TOKEN: ${{ secrets.SPOTIFY_REFRESH_TOKEN }}
+          VITE_YOUTUBE_CLE: ${{ secrets.VITE_YOUTUBE_CLE }}
+        run: node scripts/decouvertes.mjs
 
       - name: Construction
         env:
