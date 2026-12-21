@@ -1,156 +1,183 @@
 {
   "titre": "Découvertes de la semaine",
-  "semaine": "2026-12-19",
+  "semaine": "2026-12-21",
   "titres": [
     {
-      "id": "bCwlsf3rTJs",
-      "titre": "Headrush",
-      "artiste": "Gio and the Dream"
+      "id": "0MiNSAbPbVE",
+      "titre": "Leave Ya",
+      "artiste": "Senseless Optimism",
+      "note": 8
     },
     {
-      "id": "xq0TlbgTq4c",
-      "titre": "Drunk on the Weather",
-      "artiste": "Nico Besso"
+      "id": "S7PFt3tnLf4",
+      "titre": "Misbehave",
+      "artiste": "Ben Key",
+      "note": 8
     },
     {
-      "id": "7b2Vqdqzwj8",
-      "titre": "Praised You",
-      "artiste": "BOY LOCO"
+      "id": "nnbvO0JxN7A",
+      "titre": "Alien Superstar (Mehro’s Abduction)",
+      "artiste": "mehro, tobi lou, shoshin project",
+      "note": 6
     },
     {
-      "id": "Lb8vyHzGiHM",
-      "titre": "Memoria",
-      "artiste": "Philip McHale"
+      "id": "WH46ybIhnlA",
+      "titre": "Something Sweet",
+      "artiste": "Blonde Diamond",
+      "note": 8
     },
     {
-      "id": "wEgsZJ6zMD8",
-      "titre": "Heart Attack Police",
-      "artiste": "Callinsick"
+      "id": "U9C0aRKD_JU",
+      "titre": "Turn Me Into Light",
+      "artiste": "Brian Davis",
+      "note": 8
     },
     {
-      "id": "VgjlKNIQjMM",
-      "titre": "LULLABY",
-      "artiste": "Elektric Animals"
+      "id": "c271ACK_inc",
+      "titre": "Kill Me Slowly",
+      "artiste": "Lipka",
+      "note": 8
     },
     {
-      "id": "V8dQVWHeda4",
-      "titre": "No Regrets",
-      "artiste": "DUUNES"
+      "id": "JcMUqN5vbiU",
+      "titre": "W.I.F.I. (Upper)",
+      "artiste": "Wildermiss",
+      "note": 8
     },
     {
-      "id": "jVw4cLtWVq4",
-      "titre": "Party Tonight",
-      "artiste": "Paula's"
+      "id": "FNjzaMpM29s",
+      "titre": "Pame Tora",
+      "artiste": "jayover, Shibui",
+      "note": 8
     },
     {
-      "id": "dgo3Cxj4Es0",
-      "titre": "Scars to Rhythm",
-      "artiste": "Stöltz"
+      "id": "smsVLjnMVZU",
+      "titre": "Drippy",
+      "artiste": "Lucy Daydream",
+      "note": 8
     },
     {
-      "id": "RYfrkvdtTys",
-      "titre": "Wasting Moonlight",
-      "artiste": "The Ninety2, Olivia Sebastianelli"
+      "id": "degEAd7VK0I",
+      "titre": "Hell Song",
+      "artiste": "Sterling Press",
+      "note": 8
     },
     {
-      "id": "7lPO7huDnwY",
-      "titre": "Crave",
-      "artiste": "Kevin Burke"
+      "id": "TjeP7bHlRS0",
+      "titre": "Energy Flows",
+      "artiste": "ZAADI PHILLIPS",
+      "note": 8
     },
     {
-      "id": "ns0TWd2XvIE",
-      "titre": "Otherside",
-      "artiste": "Spyres"
+      "id": "9v7fRRFSKU4",
+      "titre": "Honey",
+      "artiste": "Night Cap",
+      "note": 8
     },
     {
-      "id": "O8xoZfVNm8I",
-      "titre": "Pink Skies",
-      "artiste": "The Destruction Of The Cult Of The Sun"
+      "id": "Tldc_ibcXY4",
+      "titre": "Where Did You Go?",
+      "artiste": "Good Boy Daisy",
+      "note": 8
     },
     {
-      "id": "iNTnK2908EA",
-      "titre": "Perfectly Untrue",
-      "artiste": "Lucia & The Best Boys"
+      "id": "HDq1yFvCqtc",
+      "titre": "¿PARA QUÉ?",
+      "artiste": "Clément",
+      "note": 8
     },
     {
-      "id": "cVUhWQ1BJ7k",
-      "titre": "Jesus Is A Woman",
-      "artiste": "James Smith"
+      "id": "3s69VLyK9MU",
+      "titre": "In the End",
+      "artiste": "Citizen Dane",
+      "note": 8
     },
     {
-      "id": "krTASJtQ_Qk",
-      "titre": "Astro Radio Disco",
-      "artiste": "FSN"
+      "id": "HEn3srz1VWw",
+      "titre": "Reflections",
+      "artiste": "Indigo Waves",
+      "note": 8
     },
     {
-      "id": "3pDBRGU0wMA",
-      "titre": "Ghosted",
-      "artiste": "june"
+      "id": "cOK51gYbXAM",
+      "titre": "First Floor",
+      "artiste": "Mathis Akengin",
+      "note": 8
     },
     {
-      "id": "15wcGV-AO7U",
-      "titre": "You Can't Fix a Hole in the Head",
-      "artiste": "Derek Pope"
+      "id": "Dp-BzF1ad1Q",
+      "titre": "Kubla Khan",
+      "artiste": "Slumbernaut",
+      "note": 8
     },
     {
-      "id": "0zoylHZLVto",
-      "titre": "Run Like Hell",
-      "artiste": "Lake Jack"
+      "id": "B8V7uLQZFUg",
+      "titre": "Conundrums",
+      "artiste": "Maz",
+      "note": 8
     },
     {
-      "id": "WZ52nEQ4h4o",
-      "titre": "I Could Do Worse",
-      "artiste": "Bakermat"
+      "id": "PBYnJ6wLEws",
+      "titre": "Fight Fair",
+      "artiste": "Julien Denis",
+      "note": 8
     },
     {
-      "id": "SfdxhVvyXro",
-      "titre": "DJ In Brazil",
-      "artiste": "The Technicolors, Mateus Asato"
+      "id": "qLjIbyrU7-o",
+      "titre": "FLM",
+      "artiste": "ROMES",
+      "note": 8
     },
     {
-      "id": "XcjoP5vYHRk",
-      "titre": "McLovin",
-      "artiste": "SACS & The Brussel Sprouts"
+      "id": "blM5ScHJoGw",
+      "titre": "Irregular",
+      "artiste": "Stephen Dawes",
+      "note": 8
     },
     {
-      "id": "H2NC_7UKgxc",
-      "titre": "Calypso",
-      "artiste": "Velvonic"
+      "id": "v4zKgGQAKmk",
+      "titre": "THE WEST",
+      "artiste": "nervexx, K4tamin",
+      "note": 8
     },
     {
-      "id": "G3_tswOKk1w",
-      "titre": "Body Language",
-      "artiste": "Maudlin Strangers"
+      "id": "G59Hvrsz5R4",
+      "titre": "I don't know",
+      "artiste": "Bye Parula",
+      "note": 8
     },
     {
-      "id": "b0L9Jz2YUm8",
-      "titre": "Transmission Commission",
-      "artiste": "Drool"
+      "id": "nj5lwhSapCA",
+      "titre": "Bad Life",
+      "artiste": "Mudi Sama",
+      "note": 8
     },
     {
-      "id": "9SBh0B_eVvE",
-      "titre": "Watching In",
-      "artiste": "Roman Rouge"
+      "id": "T1G5ZEYIlxk",
+      "titre": "Of Wasted Youth (2022 Mix)",
+      "artiste": "Rumspringa",
+      "note": 8
     },
     {
-      "id": "1ixW4KB1zEk",
-      "titre": "Sweet Paranoia",
-      "artiste": "Owen Coleman"
+      "id": "AY6gmw6oidQ",
+      "titre": "Ruin Me",
+      "artiste": "Kissmet",
+      "note": 8
     },
     {
-      "id": "mggc7bKEN54",
-      "titre": "Where I'm Supposed to Be",
-      "artiste": "Slow Coast"
+      "id": "D4pNeiUKH0A",
+      "titre": "Do Not Destroy",
+      "artiste": "Abhi The Nomad, Harrison Sands"
     },
     {
-      "id": "e6O6esGJUsY",
-      "titre": "Simple Dreams",
-      "artiste": "mini mielk, Mokka"
+      "id": "RsIwYsXqzog",
+      "titre": "Paper Houses",
+      "artiste": "My Kid Brother"
     },
     {
-      "id": "g7Y9JBN_krE",
-      "titre": "Nothing To Lose",
-      "artiste": "Saint Nomad"
+      "id": "s5KKNSTrPzQ",
+      "titre": "Goth King",
+      "artiste": "The Baxbys"
     }
   ]
 }

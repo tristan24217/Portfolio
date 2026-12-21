@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 
 const PLAYLIST = '5B1YvbJtkdFdiukAC0dfW3' // ID de la playlist
@@ -74,8 +74,10 @@ const sansAccents = (texte) =>
 const MARQUEURS = ['edit', 'remix', 'mix', 'live', 'acoustic', 'acoustique', 'sped up', 'slowed', 'reverb',
   'instrumental', 'version', 'cover', 'karaoke', 'demo']
 
-// Note à partir de laquelle on arrête de chercher (chaîne Topic + titre exact + bonne durée)
+// Note à partir de laquelle on arrête de chercher
 const NOTE_SURE = 8
+
+class QuotaEpuise extends Error {}
 
 async function youtube(ressource, parametres) {
   const r = await fetch(
@@ -83,6 +85,7 @@ async function youtube(ressource, parametres) {
     { headers: { Referer: REFERENT } },
   )
   const reponse = await r.json()
+  if (reponse.error?.errors?.some((e) => e.reason === 'quotaExceeded')) throw new QuotaEpuise()
   if (reponse.error) throw new Error(`YouTube : ${reponse.error.message}`)
   return reponse.items ?? []
 }
@@ -120,7 +123,7 @@ const secondes = (iso) => {
 const echapper = (texte) => texte.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 const contient = (texte, mot) => new RegExp(`(^|[^a-z0-9])${echapper(mot)}($|[^a-z0-9])`).test(texte)
 
-// Note une vidéo pour un titre, ou null si rien ne prouve que c'est le bon artiste et le bon morceau
+// Note une vidéo pour un titre pour trouver le bon morceau
 function noter(v, { titre, artistes, duree }) {
   const artiste = sansAccents(artistes[0])
   const nom = sansAccents(titre)
@@ -178,19 +181,48 @@ async function chercherVideo(t) {
   return meilleure(vues, t)
 }
 
+// Liste précédente : un titre déjà choisi par la note n'est pas recherché à nouveau
+const precedente = new Map()
+try {
+  for (const t of JSON.parse(readFileSync(SORTIE, 'utf8')).titres) precedente.set(`${t.artiste} – ${t.titre}`, t)
+} catch {
+  // Pas de liste précédente
+}
+
 const titres = await derniersTitres(await jetonSpotify())
 console.log(`${titres.length} titres lus sur Spotify\n`)
 
 const liste = []
+let quotaEpuise = false
 for (const t of titres) {
-  const video = await chercherVideo(t)
   const nom = `${t.artistes.join(', ')} – ${t.titre}`
+  const ancien = precedente.get(nom)
+  if (ancien?.note !== undefined || (quotaEpuise && ancien)) {
+    console.log(`  = ${nom} → https://youtu.be/${ancien.id} (déjà trouvé)`)
+    liste.push(ancien)
+    continue
+  }
+  if (quotaEpuise) {
+    console.warn(`  ✗ ${nom} : quota épuisé`)
+    continue
+  }
+
+  let video
+  try {
+    video = await chercherVideo(t)
+  } catch (erreur) {
+    if (!(erreur instanceof QuotaEpuise)) throw erreur
+    console.warn('\nQuota YouTube épuisé : les titres restants gardent leur vidéo précédente\n')
+    quotaEpuise = true
+    if (ancien) liste.push(ancien)
+    continue
+  }
   if (!video) {
     console.warn(`  ✗ ${nom} : aucune vidéo trouvée`)
     continue
   }
   console.log(`  ✓ ${nom} → https://youtu.be/${video.id} (note ${video.note}${video.topic ? ', Topic' : ''})`)
-  liste.push({ id: video.id, titre: t.titre, artiste: t.artistes.join(', ') })
+  liste.push({ id: video.id, titre: t.titre, artiste: t.artistes.join(', '), note: video.note })
 }
 
 mkdirSync(dirname(SORTIE), { recursive: true })
