@@ -53,7 +53,7 @@ async function derniersTitres(acces) {
   return items
     .map((entree) => entree.item ?? entree.track)
     .filter((t) => t && t.type === 'track')
-    .map((t) => ({ titre: t.name, artistes: t.artists.map((a) => a.name) }))
+    .map((t) => ({ titre: t.name, artistes: t.artists.map((a) => a.name), duree: t.duration_ms / 1000 }))
 }
 
 const sansEntites = (texte) =>
@@ -74,45 +74,108 @@ const sansAccents = (texte) =>
 const MARQUEURS = ['edit', 'remix', 'mix', 'live', 'acoustic', 'acoustique', 'sped up', 'slowed', 'reverb',
   'instrumental', 'version', 'cover', 'karaoke', 'demo']
 
-// Cherche la vidéo d'un titre.
-async function chercherVideo({ titre, artistes }) {
-  const parametres = {
-    part: 'snippet',
-    type: 'video',
-    videoEmbeddable: 'true',
-    maxResults: '10',
-    q: `${artistes[0]} ${titre}`,
-    key: VITE_YOUTUBE_CLE,
-  }
-  const r = await fetch(`https://www.googleapis.com/youtube/v3/search?${new URLSearchParams(parametres)}`, {
-    headers: { Referer: REFERENT },
-  })
+// Note à partir de laquelle on arrête de chercher (chaîne Topic + titre exact + bonne durée)
+const NOTE_SURE = 8
+
+async function youtube(ressource, parametres) {
+  const r = await fetch(
+    `https://www.googleapis.com/youtube/v3/${ressource}?${new URLSearchParams({ ...parametres, key: VITE_YOUTUBE_CLE })}`,
+    { headers: { Referer: REFERENT } },
+  )
   const reponse = await r.json()
   if (reponse.error) throw new Error(`YouTube : ${reponse.error.message}`)
+  return reponse.items ?? []
+}
 
-  const resultats = reponse.items ?? []
+async function rechercher(parametres) {
+  const items = await youtube('search', {
+    part: 'id',
+    type: 'video',
+    videoEmbeddable: 'true',
+    videoCategoryId: '10',
+    maxResults: '25',
+    ...parametres,
+  })
+  return items.map((v) => v.id.videoId)
+}
+
+async function details(ids) {
+  if (!ids.length) return []
+  const items = await youtube('videos', { part: 'snippet,contentDetails', id: ids.join(',') })
+  return items.map((v) => ({
+    id: v.id,
+    titre: sansAccents(v.snippet.title),
+    chaine: sansAccents(v.snippet.channelTitle),
+    chaineId: v.snippet.channelId,
+    description: sansAccents(v.snippet.description ?? ''),
+    duree: secondes(v.contentDetails.duration),
+  }))
+}
+
+const secondes = (iso) => {
+  const [, h = 0, m = 0, s = 0] = iso.match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/) ?? []
+  return Number(h) * 3600 + Number(m) * 60 + Number(s)
+}
+
+const echapper = (texte) => texte.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+const contient = (texte, mot) => new RegExp(`(^|[^a-z0-9])${echapper(mot)}($|[^a-z0-9])`).test(texte)
+
+// Note une vidéo pour un titre, ou null si rien ne prouve que c'est le bon artiste et le bon morceau
+function noter(v, { titre, artistes, duree }) {
   const artiste = sansAccents(artistes[0])
   const nom = sansAccents(titre)
-  const chaine = (v) => sansAccents(v.snippet.channelTitle)
-  const titreVideo = (v) => sansAccents(v.snippet.title)
-  const contient = (texte, mot) => new RegExp(`\\b${mot}\\b`).test(texte)
-  const autreVersion = (v) => MARQUEURS.some((m) => contient(titreVideo(v), m) && !contient(nom, m))
-  const topic = (v) => chaine(v) === `${artiste} - topic`
+  const topic = v.chaine === `${artiste} - topic`
 
-  const criteres = [
-    ['Topic', (v) => topic(v) && titreVideo(v) === nom],
-    ['Topic', (v) => topic(v) && titreVideo(v).includes(nom)],
-    ['chaîne', (v) => chaine(v).includes(artiste) && titreVideo(v).includes(nom)],
-    ['titre', (v) => titreVideo(v).includes(artiste) && titreVideo(v).includes(nom)],
+  // Preuve de l'artiste
+  let note
+  if (topic) note = 3
+  else if (contient(v.chaine, artiste)) note = 2
+  else if (contient(v.titre, artiste) || contient(v.description, artiste)) note = 1
+  else return null
+
+  // Preuve du morceau
+  if (v.titre === nom) note += 3
+  else if (contient(v.titre, nom)) note += 2
+  else return null
+
+  if (MARQUEURS.some((m) => contient(v.titre, m) && !contient(nom, m))) note -= 2
+
+  // La durée Spotify départage
+  const ecart = Math.abs(v.duree - duree)
+  if (ecart <= 3) note += 2
+  else if (ecart > 20) note -= 2
+
+  return { id: v.id, note, topic }
+}
+
+function meilleure(videos, t) {
+  return [...videos.values()]
+    .map((v) => noter(v, t))
+    .filter(Boolean)
+    .sort((a, b) => b.note - a.note)[0] ?? null
+}
+
+// Cherche la vidéo d'un titre.
+async function chercherVideo(t) {
+  const artiste = t.artistes[0]
+  const requetes = [
+    { q: `${artiste} ${t.titre}` },
+    { q: `"${t.titre}" "${artiste}" "Provided to YouTube"` },
   ]
-  const originales = resultats.filter((v) => !autreVersion(v))
-  for (const liste of [originales, resultats]) {
-    for (const [source, critere] of criteres) {
-      const choisi = liste.find(critere)
-      if (choisi) return { id: choisi.id.videoId, source }
+  const vues = new Map()
+  for (const requete of requetes) {
+    const nouvelles = (await rechercher(requete)).filter((id) => !vues.has(id))
+    for (const v of await details(nouvelles)) vues.set(v.id, v)
+
+    const choisie = meilleure(vues, t)
+    if (choisie?.note >= NOTE_SURE) return choisie
+
+    const chaineTopic = [...vues.values()].find((v) => v.chaine === `${sansAccents(artiste)} - topic`)
+    if (chaineTopic && !requetes.some((r) => r.channelId)) {
+      requetes.push({ q: t.titre, channelId: chaineTopic.chaineId })
     }
   }
-  return resultats[0] && { id: resultats[0].id.videoId, source: 'premier résultat' }
+  return meilleure(vues, t)
 }
 
 const titres = await derniersTitres(await jetonSpotify())
@@ -126,7 +189,7 @@ for (const t of titres) {
     console.warn(`  ✗ ${nom} : aucune vidéo trouvée`)
     continue
   }
-  console.log(`  ✓ ${nom} → https://youtu.be/${video.id} (${video.source})`)
+  console.log(`  ✓ ${nom} → https://youtu.be/${video.id} (note ${video.note}${video.topic ? ', Topic' : ''})`)
   liste.push({ id: video.id, titre: t.titre, artiste: t.artistes.join(', ') })
 }
 
